@@ -45,6 +45,7 @@ pub struct CoreModel {
 
 impl CoreModel {
     pub fn new(device_const: &'static DeviceConst, uuid: u32) -> Self {
+        defmt::info!("Device UUID: {=u32:#x}", &uuid);
         let calculated = Calculated::default();
         let config = Config::default(&device_const.dark_theme, uuid);
         let control = Control::default();
@@ -74,5 +75,9 @@ impl CoreModel {
             self.config.glider_idx as usize,
         ));
         self.sensor = Sensor::default();
+    }
+
+    pub fn alive_ms(&self) -> u32 {
+        self.control.alive_ticks.wrapping_mul(100)
     }
 }

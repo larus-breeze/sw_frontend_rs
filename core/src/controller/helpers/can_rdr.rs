@@ -14,6 +14,7 @@ use crate::{
     FloatToPressure, FloatToSpeed, Frame, GenericFrame, GenericId, Latitude, Longitude,
     PersistenceId, SpecificFrame, SwVersion, Variant, VarioMode, DEGREE_PER_RAD,
 };
+use can_update::{Payload, ReceivingAction};
 use embedded_graphics::prelude::AngleUnit;
 
 use super::CanConfigId;
@@ -37,6 +38,72 @@ impl CoreController {
                     let config_id = CanConfigId::from(value);
                     self.can_frame_read_sys_config_value(cm, config_id, &frame.can_frame)
                 }
+            }
+            GenericId::BinaryTransferTD => {
+                let payload = Payload {
+                    len: frame.can_frame.len, 
+                    data: frame.can_frame.data,
+                };
+                if let Err(e) = self.can_rec_device.on_payload(payload, cm.alive_ms()) {
+                    defmt::error!(
+                        "Update protocol error: {:?}, state: {:?}", 
+                        defmt::Debug2Format(&e),
+                        defmt::Debug2Format(&self.can_rec_device.state()),
+                    );
+                    defmt::error!("Payload: {:?}", defmt::Debug2Format(&payload));
+                }
+                while let Some(action) = self.can_rec_device.next_action() {
+                    match action {
+                        ReceivingAction::SendPayload(payload) => {
+                            let frame = Frame::generic(
+                                CanFrame::from_slice(0, payload.as_slice().unwrap()),
+                                GenericId::BinaryTransferRD as u16
+                            );
+                            let _ = self.p_tx_frames.enqueue(frame);
+                        }
+                        #[allow(unused)]
+                        ReceivingAction::EraseFlash { image_size } => {
+                            defmt::info!("erasing flash...");
+                            if let Err(e) = self.can_rec_device.flash_completed(true, cm.alive_ms()) {
+                                defmt::error!(
+                                    "Erase Flash: {:?}, state: {:?}", 
+                                    defmt::Debug2Format(&e),
+                                    defmt::Debug2Format(&self.can_rec_device.state())
+                                );
+                            }
+                        }
+                        ReceivingAction::WriteFlash { offset, length } => {
+                            defmt::info!("Flash Write offset={=u32}, length={=usize}", offset, length);
+                            if let Err(e) = self.can_rec_device.flash_completed(true, cm.alive_ms()) {
+                                defmt::error!(
+                                    "Write Flash: {:?}, state: {:?}", 
+                                    defmt::Debug2Format(&e),
+                                    defmt::Debug2Format(&self.can_rec_device.state())
+                                );
+                            }
+                        }
+                        ReceivingAction::VerifyImage { expected_crc } => {
+                            defmt::info!("CRC check expected: {=u32:#x}", expected_crc);
+                            if let Err(e) = self.can_rec_device.flash_completed(true, cm.alive_ms()) {
+                                defmt::error!(
+                                    "Verify Image: {:?}, state: {:?}", 
+                                    defmt::Debug2Format(&e),
+                                    defmt::Debug2Format(&self.can_rec_device.state())
+                                );
+                            }
+                        }
+                        ReceivingAction::RestartDevice => {
+                            if let Err(e) = self.can_rec_device.request_restart() {
+                                defmt::error!(
+                                    "Request Restart: {:?}, state: {:?}", 
+                                    defmt::Debug2Format(&e),
+                                    defmt::Debug2Format(&self.can_rec_device.state())
+                                );
+                            }
+                        }
+                    }
+                }
+
             }
             _ => (),
         }

@@ -19,6 +19,8 @@ portable-atomic = { version = "1", default-features = false }
 # libc-print = "0.5.0"
 # use libc_print::std_name::println;
 
+can-update = { path="/media/winni/1p4/Werkstatt/fliegen/larus/sw_tools/can_sw_update/can-update" }
+
 [dev-dependencies]
 chrono = "0.4.44"
 

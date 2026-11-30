@@ -749,6 +749,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "can-update"
+version = "0.1.0"
+
+[[package]]
 name = "cc"
 version = "1.2.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1029,6 +1033,7 @@ name = "corelib"
 version = "0.1.0"
 dependencies = [
  "byteorder",
+ "can-update",
  "defmt 0.3.101",
  "embedded-graphics",
  "heapless",

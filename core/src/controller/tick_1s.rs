@@ -5,6 +5,7 @@ use crate::{
     CoreController, CoreModel, Echo, FloatToLength, FloatToSpeed, FlyMode, IdleEvent,
     PersistenceId, VarioMode,
 };
+use can_update::ReceivingState;
 use num::clamp;
 
 pub fn recalc_polar(cm: &mut CoreModel, cc: &mut CoreController) {
@@ -234,5 +235,16 @@ fn sync_config_items(cm: &mut CoreModel, cc: &mut CoreController) {
                 Echo::NmeaAndCan,
             );
         }
+    }
+    let _ = cc.scheduler.chain(check_can_sw_update);
+}
+
+fn check_can_sw_update(cm: &mut CoreModel, cc: &mut CoreController) {
+    if let Err(e) = cc.can_rec_device.tick(cm.alive_ms()) {
+        defmt::error!("Can SW Update: {:?}", defmt::Debug2Format(&e));
+    }
+    if cc.can_rec_device.state() == ReceivingState::WaitingRestart {
+        defmt::info!("Reset Device");
+        cc.can_rec_device.reset();
     }
 }

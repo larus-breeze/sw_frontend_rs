@@ -78,10 +78,10 @@ impl core::fmt::Debug for GenericFrame {
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub struct CanFrame {
-    id: u16,
-    rtr: bool,
-    len: u8,
-    data: [u8; 8],
+    pub id: u16,
+    pub rtr: bool,
+    pub len: u8,
+    pub data: [u8; 8],
 }
 
 impl core::fmt::Debug for CanFrame {
@@ -326,6 +326,12 @@ pub struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
+    #[inline]
+    #[allow(unused)]
+    pub fn as_slice(&self) -> &[u8] {
+        self.data
+    }
+
     #[inline]
     #[allow(unused)]
     pub fn new(data: &'a [u8]) -> Self {

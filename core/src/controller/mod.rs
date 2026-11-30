@@ -45,6 +45,7 @@ use crate::{
     PersistenceItem, SdCardCmd, VarioMode,
 };
 use helpers::nmea_cyclic_200ms;
+use can_update::ReceivingDevice;
 
 #[allow(unused_imports)]
 use micromath::F32Ext;
@@ -75,6 +76,7 @@ pub enum Timer {
 pub const MAX_PERS_IDS: usize = 8;
 
 pub struct CoreController {
+    pub can_rec_device: ReceivingDevice,
     pub polar: Polar,
     pub drain_control: DrainControl,
     pub flash_control: FlashControl,
@@ -126,6 +128,7 @@ impl CoreController {
         let mut polar = Polar::default();
         polar.recalc_glider(&core_model.glider_data);
         Self {
+            can_rec_device: ReceivingDevice::new(core_model.config.uuid),
             polar,
             drain_control: DrainControl::default(),
             flash_control: FlashControl::default(),

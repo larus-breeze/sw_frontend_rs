@@ -22,9 +22,10 @@ pub enum GenericId {
     Heartbeat = 0,
     HwFwVersion = 1,
     SetSysSetting = 2,
-    BinaryTransfer = 3,
+    BinaryTransferTD = 3,
+    BinaryTransferRD = 4,
     #[default]
-    Ignore = 4,
+    Ignore = 5,
 }
 
 #[allow(dead_code)]
