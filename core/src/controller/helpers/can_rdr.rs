@@ -38,6 +38,9 @@ impl CoreController {
                     self.can_frame_read_sys_config_value(cm, config_id, &frame.can_frame)
                 }
             }
+            GenericId::BinaryTransferTD => {
+                self.bintrans_process_frame(cm, frame);
+            }
             _ => (),
         }
         if frame.can_frame.id() == 0x521 {
@@ -312,7 +315,8 @@ impl CoreController {
                 sensor_legacy::VARIO => {
                     if let Some(value) = rdr.pop_i16() {
                         let climb_rate = ((value as f32) * 0.001).m_s();
-                        cm.sensor.set_climb_rate(self, climb_rate, cm.control.vario_netto_mode);
+                        cm.sensor
+                            .set_climb_rate(self, climb_rate, cm.control.vario_netto_mode);
                     }
                     if let Some(value) = rdr.pop_i16() {
                         cm.sensor.average_climb_rate = ((value as f32) * 0.001).m_s();
@@ -369,7 +373,8 @@ impl CoreController {
             }
             sensor::VARIO_AV_VARIO => {
                 if let Some(climb_rate) = rdr.pop_f32() {
-                    cm.sensor.set_climb_rate(self, climb_rate.m_s(), cm.control.vario_netto_mode);
+                    cm.sensor
+                        .set_climb_rate(self, climb_rate.m_s(), cm.control.vario_netto_mode);
                     cm.control.can_devices |= CanActive::SensorboxLegacy as u32;
                     // vario ok -> canbus ok
                 }

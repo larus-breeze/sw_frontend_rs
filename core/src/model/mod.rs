@@ -5,18 +5,22 @@ mod device;
 mod device_const;
 pub mod device_info;
 pub mod editable;
+mod fw_update;
 pub mod menu;
 mod sensor;
 
-use crate::flight_physics::{polar_store, GliderData};
+use crate::{
+    flight_physics::{polar_store, GliderData},
+    model::fw_update::FwUpdate,
+};
 use calculated::Calculated;
 pub use config::{
     Config, DisplayActive, DisplayTheme, OverlayActive, StfSoundMode, TypeOfInfo, UnitHeight,
     UnitHorizontalSpeed, UnitVerticalSpeed,
 };
 pub use control::{
-    CirclingDirection, Control, DataSource, EditMode, FlyMode, SystemState, TcrMode, VarioNettoMode, VarioMode,
-    VarioModeControl,
+    CirclingDirection, Control, DataSource, EditMode, FlyMode, SystemState, TcrMode, VarioMode,
+    VarioModeControl, VarioNettoMode,
 };
 use device::Device;
 pub use device_const::{
@@ -39,16 +43,19 @@ pub struct CoreModel {
     pub control: Control,
     pub device: Device,
     pub device_const: &'static DeviceConst,
+    pub fw_update: FwUpdate,
     pub glider_data: GliderData,
     pub sensor: Sensor,
 }
 
 impl CoreModel {
     pub fn new(device_const: &'static DeviceConst, uuid: u32) -> Self {
+        defmt::info!("Device UUID: {=u32:#x}", &uuid);
         let calculated = Calculated::default();
         let config = Config::default(&device_const.dark_theme, uuid);
         let control = Control::default();
         let device = Device::default();
+        let fw_update = FwUpdate::default();
         let glider_data = GliderData::from_basic_glider_data(*polar_store::from_raw_idx(
             config.glider_idx as usize,
         ));
@@ -60,6 +67,7 @@ impl CoreModel {
             control,
             device,
             device_const,
+            fw_update,
             glider_data,
             sensor,
         }
@@ -74,5 +82,9 @@ impl CoreModel {
             self.config.glider_idx as usize,
         ));
         self.sensor = Sensor::default();
+    }
+
+    pub fn alive_ms(&self) -> u32 {
+        self.control.alive_ticks.wrapping_mul(100)
     }
 }

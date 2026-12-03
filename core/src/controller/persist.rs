@@ -351,7 +351,9 @@ pub fn restore_item(
         }
         PersistenceId::SoundSpreading => set_snd_spreading_factor(cm, item.to_f32()?),
         PersistenceId::SoundStfMode => cm.config.snd_stf_mode = StfSoundMode::from(item.to_u8()),
-        PersistenceId::VarioNettoMode => cm.control.vario_netto_mode = VarioNettoMode::from(item.to_u8()),
+        PersistenceId::VarioNettoMode => {
+            cm.control.vario_netto_mode = VarioNettoMode::from(item.to_u8())
+        }
 
         // Special function Ids
         PersistenceId::UserProfile => cm.config.user_profile = item.to_u8(),

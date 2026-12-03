@@ -1,7 +1,6 @@
 use crate::{
     controller::{CanActive, DeviceInfoControl, Editor},
     system_of_units::{FloatToLength, FloatToSpeed, Length, Speed},
-    utils::DeviceEvent,
     MenuControl, PinState, Rotation,
 };
 use num_enum::FromPrimitive;
@@ -259,8 +258,6 @@ pub struct Control {
     pub speed_to_fly_limit: Speed,
     /// EditMode::Section, EditMode::Fullscreen
     pub pers_ticks: u32,
-    /// DeviceEvent::FwAvailable, PrepareFwUpload, ...
-    pub firmware_update_state: DeviceEvent,
     /// TcrMode::StraightFlight, TcrMode::Transition, TcrMode::Climbing
     pub tcr_mode: TcrMode,
     /// Measurement of time climbing
@@ -306,7 +303,6 @@ impl Default for Control {
             vario_mode_switch_ratio: 1.10,
             speed_to_fly_limit: 105.0.km_h(),
             pers_ticks: 0,
-            firmware_update_state: DeviceEvent::UploadFinished,
             tcr_mode: TcrMode::StraightFlight,
             tcr_1s_climb_ticks: 0,
             tcr_1s_transient_ticks: 0,

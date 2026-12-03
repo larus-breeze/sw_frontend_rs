@@ -147,7 +147,7 @@ mod app {
             .can_dispatch
             .lock(|can_dispatch| can_dispatch.tick(ticks));
         let wakeup_at = cx.shared.can_tx.lock(|can_tx| {
-            let wakeup_at = next_wakeup.unwrap_or(can_tx.wakeup_at + 100_000);
+            let wakeup_at = next_wakeup.unwrap_or(can_tx.wakeup_at + 1_000);
             can_tx.wakeup_at = wakeup_at;
             wakeup_at
         });

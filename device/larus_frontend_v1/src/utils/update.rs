@@ -1,5 +1,5 @@
 use core::str;
-use corelib::{stm32_crc, MetaDataV1, SwVersion, VersionCheck, SIZE_METADATA_V1};
+use corelib::{HwVersion, MetaDataV1, SIZE_METADATA_V1, SwVersion, VersionCheck, stm32_crc};
 use defmt::trace;
 use embedded_sdmmc::{Mode, ShortFileName, VolumeIdx};
 use embedded_storage::nor_flash::NorFlash;
@@ -10,23 +10,18 @@ use crate::{driver::*, HW_VERSION};
 
 use super::SW_VERSION;
 
-pub fn update_available() -> Option<SwVersion> {
+pub fn copy_update_from_sdcard() {
     FILE_SYS.lock_during_use(|opt_fs| match opt_fs {
-        Some(fs) => {
-            trace!("Filesystem on SD Card found");
-            update_available_private(fs)
-        }
-        None => {
-            trace!("No Filesystem found");
-            None
-        }
-    })
+        Some(fs) => update_available_private(fs),
+        None => None,
+    });
 }
 
-fn update_available_private(fs: &mut FileSys) -> Option<SwVersion> {
-    // open filesystem
+fn update_available_private(fs: &mut FileSys) -> Option<()> {
+    trace!("Check sd card");
     let mut volume = fs.vol_mgr().open_volume(VolumeIdx(0)).ok()?;
     let mut root_dir = volume.open_root_dir().ok()?;
+    trace!("Found file system");
 
     // read root directory, look after *.bin files
     let mut files = Vec::<ShortFileName, 20>::new();
@@ -60,7 +55,7 @@ fn update_available_private(fs: &mut FileSys) -> Option<SwVersion> {
         }
     }
 
-    let result = if let Some(image_name) = check.new_image_name() {
+    if let Some(image_name) = check.new_image_name() {
         // a new image file was found
         let mut image_file = root_dir
             .open_file_in_dir(image_name.as_str(), Mode::ReadOnly)
@@ -87,29 +82,8 @@ fn update_available_private(fs: &mut FileSys) -> Option<SwVersion> {
                 break;
             }
         }
-        drop(unlocked_flash);
-
-        // Check crc
-        let meta_data = meta_data();
-        let upper_flash_u32 = unsafe { &*core::ptr::with_exposed_provenance::<[u32; 0x2_0000]>(STORAGE) };
-        let new_app_start_idx = meta_data.new_app as usize - STORAGE;
-        let new_app_end_idx = new_app_start_idx + meta_data.new_app_len as usize;
-
-        // Check magic number
-        if meta_data.magic != 0x1c80_73ab_2085_3579 {
-            return None; // We should never come here
-        }
-
-        // Check CRC of uploaded data
-        let crc = stm32_crc(&upper_flash_u32[3..new_app_end_idx / 4]);
-        if crc != meta_data.crc {
-            return None; // We should never come here;
-        }
-        Some(check.new_sw_version())
-    } else {
-        None
-    };
-    result
+    }
+    None
 }
 
 pub fn install_and_restart() {
@@ -122,8 +96,62 @@ pub fn install_and_restart() {
     loop {} // We should never come here;
 }
 
+pub fn flash_erase(image_size: u32) -> Option<()> {
+    let dp = unsafe { stm32h7xx_hal::pac::Peripherals::steal() };
+    let (_, opt_flash) = dp.FLASH.split();
+    let mut flash = opt_flash?;
+    let mut unlocked_flash = flash.unlocked();
+    NorFlash::erase(&mut unlocked_flash, 0, image_size).ok()?;
+    Some(())
+}
+
+pub fn flash_write(offset: u32, bytes: &[u8]) -> Option<()> {
+    let dp = unsafe { stm32h7xx_hal::pac::Peripherals::steal() };
+    let (_, opt_flash) = dp.FLASH.split();
+    let mut flash = opt_flash?;
+    let mut unlocked_flash = flash.unlocked();
+    NorFlash::write(&mut unlocked_flash, offset, bytes).ok()?;
+    Some(())
+}
+
 const STORAGE: usize = 0x0810_0000;
 
 fn meta_data() -> &'static MetaDataV1 {
     unsafe { &*core::ptr::with_exposed_provenance::<MetaDataV1>(STORAGE) }
+}
+
+pub fn upper_flash_crc(size: u32) -> u32 {
+    let u32_len = (size.next_multiple_of(4)) / 4;
+    let upper_flash_u32 = unsafe { &*core::ptr::with_exposed_provenance::<[u32; 0x2_0000]>(STORAGE) };
+    stm32_crc(&upper_flash_u32[..u32_len as usize])
+}
+
+pub fn upper_flash_has_fw_image(sw_version: SwVersion, hw_version: HwVersion) -> Option<SwVersion> {
+        // Check crc
+        let meta_data = meta_data();
+        let upper_flash_u32 = unsafe { &*core::ptr::with_exposed_provenance::<[u32; 0x2_0000]>(STORAGE) };
+        let new_app_start_idx = meta_data.new_app as usize - STORAGE;
+        let new_app_end_idx = new_app_start_idx + meta_data.new_app_len as usize;
+
+        // Check magic number
+        if meta_data.magic != 0x1c80_73ab_2085_3579 {
+            return None; // We should never come here
+        }
+        if meta_data.meta_version != 1 {
+            return None;
+        }
+        if !meta_data.hw_version.is_compatible(&hw_version) {
+            return None;
+        }
+        if meta_data.sw_version <= sw_version {
+            return None;
+        }
+
+        // Check CRC of uploaded data
+        let crc = stm32_crc(&upper_flash_u32[3..new_app_end_idx / 4]);
+        if crc != meta_data.crc {
+            return None; // We should never come here;
+        }
+
+        Some(meta_data.sw_version)
 }

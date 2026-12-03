@@ -80,7 +80,7 @@ impl IdleLoop {
                     IdleEvent::SdCardItem(item) => {
                         match item {
                             SdCardCmd::SwUpdateAccepted => {
-                                let event = Event::DeviceItem(DeviceEvent::UploadInProgress);
+                                let event = Event::DeviceItem(DeviceEvent::Installing);
                                 if self.q_events.enqueue(event).is_ok() {
                                     delay_ms(200); // Give the display a chance to update
                                     trace!("Sw update is accepted");
@@ -104,6 +104,7 @@ impl IdleLoop {
                         loop {} // Wait until watchdog reset the device
                     }
                     IdleEvent::Output1(_) | IdleEvent::Output2(_) => (),
+                    IdleEvent::FlashCheckCrc(_, _) | IdleEvent::FlashWrite(_,_ ) | IdleEvent::FlashErase(_) => {},
                 }
             }
 

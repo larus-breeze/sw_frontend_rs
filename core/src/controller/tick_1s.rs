@@ -235,4 +235,9 @@ fn sync_config_items(cm: &mut CoreModel, cc: &mut CoreController) {
             );
         }
     }
+    let _ = cc.scheduler.chain(check_can_sw_update);
+}
+
+fn check_can_sw_update(cm: &mut CoreModel, cc: &mut CoreController) {
+    cc.bintrans_tick(cm);
 }

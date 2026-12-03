@@ -1,12 +1,11 @@
 use crate::{
     flight_physics::{PressureAltitude, WindVector},
+    model::control::VarioNettoMode,
     system_of_units::{
         Acceleration, AngularVelocity, FloatToAcceleration, FloatToAngularVelocity, FloatToLength,
         FloatToSpeed, Length, Pressure, Speed,
     },
-    AirSpeed, DateTime, Density, F64ToCoord, Latitude, Longitude, SwVersion,
-    model::control::VarioNettoMode,
-    CoreController,
+    AirSpeed, CoreController, DateTime, Density, F64ToCoord, Latitude, Longitude, SwVersion,
 };
 use embedded_graphics::geometry::{Angle, AngleUnit};
 
@@ -123,13 +122,13 @@ impl Sensor {
         match vnm {
             VarioNettoMode::Netto => {
                 self.vario_or_netto_rate = cc.polar.netto_sink_rate(climb_rate, self.airspeed);
-            },
+            }
             VarioNettoMode::NettoPlus => {
                 self.vario_or_netto_rate = cc.polar.netto_plus_sink_rate(climb_rate, self.airspeed);
-            },
+            }
             VarioNettoMode::Vario => {
                 self.vario_or_netto_rate = climb_rate;
-            },
+            }
         }
     }
 }
