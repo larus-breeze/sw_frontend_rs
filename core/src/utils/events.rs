@@ -46,6 +46,7 @@ pub enum DeviceEvent {
     UploadInProgress,
     UploadFinished,
     Installing,
+    UploadFailed,
     FlashEraseFinish(bool),
     FlashWriteFinish(bool),
     FlashCrcOk(bool),

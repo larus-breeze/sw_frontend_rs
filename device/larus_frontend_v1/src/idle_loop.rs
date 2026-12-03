@@ -1,7 +1,7 @@
 use defmt::trace;
 
 use crate::{DevController, copy_update_from_sdcard, driver::*, install_and_restart, utils::{HW_VERSION, SW_VERSION, flash_erase, flash_write, upper_flash_crc, upper_flash_has_fw_image}};
-use corelib::{CIdleEvents, CoreModel, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems, SdCardCmd};
+use corelib::{CIdleEvents, CoreModel, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems, ResetReason, SdCardCmd};
 use fugit::ExtU32;
 use stm32h7xx_hal::{
     device::I2C1,
@@ -42,6 +42,13 @@ impl IdleLoop {
             let event = Event::DeviceItem(DeviceEvent::FwAvailable(version));
             let _ = q_events.enqueue(event);
             trace!("Update available: {}", version);
+        } else  {
+            if let Some(reset_watch) = ResetWatch::init() {
+                if reset_watch.reset_reason() == ResetReason::DoUpdate {
+                    let event = Event::DeviceItem(DeviceEvent::UploadFailed);
+                    let _ = q_events.enqueue(event);
+                }
+            }
         }
 
         // Watchdog starts only in release builds
@@ -101,7 +108,7 @@ impl IdleLoop {
                                 let event = Event::DeviceItem(DeviceEvent::Installing);
                                 if self.q_events.enqueue(event).is_ok() {
                                     delay_ms(200); // Give the display a chance to update
-                                    trace!("Sw update is accepted");
+                                    trace!("Sw update is accepted -> install and restart");
                                     self.watchdog.feed();
                                     self.watchdog.start(20.secs());
                                     install_and_restart();
@@ -129,6 +136,7 @@ impl IdleLoop {
                     }
                     IdleEvent::Output1(_) | IdleEvent::Output2(_) => (),
                     IdleEvent::FlashErase(size) => {
+                        trace!("FlashErase size {}", size);
                         self.watchdog.feed();
                         self.watchdog.start(10.secs());
                         let result = flash_erase(size).is_some();
@@ -138,11 +146,15 @@ impl IdleLoop {
                         let _ = self.q_events.enqueue(event);
                     }
                     IdleEvent::FlashWrite(offset, bytes ) => {
+                        if offset == 0 {
+                            trace!("FlashWrite"); // just one trace log
+                        }
                         let result = flash_write(offset, bytes).is_some();
                         let event = Event::DeviceItem(DeviceEvent::FlashWriteFinish(result));
                         let _ = self.q_events.enqueue(event);
                     }
                     IdleEvent::FlashCheckCrc(size, expected_crc) => {
+                        trace!("FlashCheckCrc");
                         let crc = upper_flash_crc(size);
                         let event = Event::DeviceItem(DeviceEvent::FlashCrcOk(crc == expected_crc));
                         let _ = self.q_events.enqueue(event);

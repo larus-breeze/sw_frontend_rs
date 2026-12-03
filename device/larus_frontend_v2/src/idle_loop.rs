@@ -1,7 +1,7 @@
 use defmt::trace;
 
 use crate::{DevController, copy_update_from_sdcard, driver::*, install_and_restart, utils::{HW_VERSION, SW_VERSION, flash_erase, flash_write, upper_flash_crc, upper_flash_has_fw_image}};
-use corelib::{CIdleEvents, CoreModel, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems, PinState, SdCardCmd};
+use corelib::{CIdleEvents, CoreModel, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems, PinState, ResetReason, SdCardCmd};
 use fugit::ExtU32;
 use stm32h7xx_hal::{
     gpio::{Output, Pin, PinState::High},
@@ -59,6 +59,13 @@ impl IdleLoop {
             let event = Event::DeviceItem(DeviceEvent::FwAvailable(version));
             let _ = q_events.enqueue(event);
             trace!("Update available: {}", version);
+        } else  {
+            if let Some(reset_watch) = ResetWatch::init() {
+                if reset_watch.reset_reason() == ResetReason::DoUpdate {
+                    let event = Event::DeviceItem(DeviceEvent::UploadFailed);
+                    let _ = q_events.enqueue(event);
+                }
+            }
         }
 
         // Watchdog starts only in release builds

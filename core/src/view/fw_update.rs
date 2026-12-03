@@ -28,11 +28,12 @@ impl SwUpdate {
         );
 
         let text = match cm.fw_update.state {
-            DeviceEvent::PrepareFwUpload => tformat!(100, "Preparing...\nUpload"),
-            DeviceEvent::UploadInProgress => tformat!(100, "Upload...\nin Progress"),
-            DeviceEvent::UploadFinished => tformat!(100, "Upload...\nfinished"),
+            DeviceEvent::PrepareFwUpload => tformat!(100, "Preparing\nUpload"),
+            DeviceEvent::UploadInProgress => tformat!(100, "Upload\nin Progress"),
+            DeviceEvent::UploadFinished => tformat!(100, "Upload\nfinished"),
+            DeviceEvent::UploadFailed => tformat!(100, "Upload\nfailed"),
             DeviceEvent::Installing | DeviceEvent::FwAvailable(_) => {
-                tformat!(100, "Installing...\nDo NOT power\noff device")
+                tformat!(100, "Installing\nDo NOT power\noff device")
             }
             _ => tformat!(100, "Not used"),
         }

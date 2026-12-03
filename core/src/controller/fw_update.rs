@@ -41,8 +41,12 @@ impl CoreController {
 
     pub fn bintrans_tick(&mut self, cm: &mut CoreModel) {
         let _ = self.fw_update_control.rdevice.tick(cm.alive_ms());
-        if self.fw_update_control.rdevice.state() == ReceivingState::WaitingRestart {
-            let _ = self.fw_update_control.rdevice.request_restart();
+        match self.fw_update_control.rdevice.state() {
+            ReceivingState::WaitingRestart => {
+                let _ = self.fw_update_control.rdevice.request_restart();
+            }
+            ReceivingState::Failed => cm.fw_update.state = DeviceEvent::UploadFailed,
+            _ => (),
         }
         self.bintrans_action(cm);
     }

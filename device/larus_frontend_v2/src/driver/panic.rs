@@ -11,7 +11,6 @@ pub struct ResetWatch {
     signature: u32,
     date_time: DateTime,
     reset_reason: ResetReason,
-    image_size: u32,
     signature2: u32,
 }
 
@@ -33,17 +32,17 @@ impl ResetWatch {
             >(addr_of!(RESET_WATCH));
 
             if reset_watch.signature == SIGNATURE && 
-                reset_watch.signature2 == SIGNATURE2 &&
-                reset_watch.reset_reason == ResetReason::NoReason {
-                let s =
-                    tformat!(50, "Reset - Firmware {}", SW_VERSION.as_string().as_str()).unwrap();
-                let _ = write_panic_msg(s.as_bytes());
+                reset_watch.signature2 == SIGNATURE2 {
+                if reset_watch.reset_reason == ResetReason::NoReason {
+                    let s =
+                        tformat!(50, "Reset - Firmware {}", SW_VERSION.as_string().as_str()).unwrap();
+                    let _ = write_panic_msg(s.as_bytes());
+                }
             } else {
                 trace!("Initializing panic buffer...");
                 reset_watch.signature = SIGNATURE;
                 reset_watch.date_time = DateTime::new();
                 reset_watch.reset_reason = ResetReason::NoReason;
-                reset_watch.image_size = 0;
                 reset_watch.signature2 = SIGNATURE2;
             }
         }
