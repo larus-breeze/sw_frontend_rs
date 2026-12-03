@@ -1,11 +1,7 @@
 use crate::{
-    controller::persist::{persist_set, set_vario_mode},
-    model::{GpsState, SystemState, TcrMode, VarioModeControl},
-    utils::Variant,
-    CoreController, CoreModel, Echo, FloatToLength, FloatToSpeed, FlyMode, IdleEvent,
-    PersistenceId, VarioMode,
+    CoreController, CoreModel, Echo, FloatToLength, FloatToSpeed, FlyMode, IdleEvent, 
+    PersistenceId, VarioMode, controller::persist::{persist_set, set_vario_mode}, model::{GpsState, SystemState, TcrMode, VarioModeControl}, utils::Variant,
 };
-use can_update::ReceivingState;
 use num::clamp;
 
 pub fn recalc_polar(cm: &mut CoreModel, cc: &mut CoreController) {
@@ -240,11 +236,5 @@ fn sync_config_items(cm: &mut CoreModel, cc: &mut CoreController) {
 }
 
 fn check_can_sw_update(cm: &mut CoreModel, cc: &mut CoreController) {
-    if let Err(e) = cc.can_rec_device.tick(cm.alive_ms()) {
-        defmt::error!("Can SW Update: {:?}", defmt::Debug2Format(&e));
-    }
-    if cc.can_rec_device.state() == ReceivingState::WaitingRestart {
-        defmt::info!("Reset Device");
-        cc.can_rec_device.reset();
-    }
+    cc.bintrans_tick(cm);
 }

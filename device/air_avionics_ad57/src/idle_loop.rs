@@ -104,6 +104,7 @@ impl IdleLoop {
                         loop {} // Wait until watchdog reset the device
                     }
                     IdleEvent::Output1(_) | IdleEvent::Output2(_) => (),
+                    IdleEvent::FlashCheckCrc(_, _) | IdleEvent::FlashWrite(_,_ ) | IdleEvent::FlashErase(_) => {},
                 }
             }
 

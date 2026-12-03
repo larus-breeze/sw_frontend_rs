@@ -45,6 +45,9 @@ pub enum DeviceEvent {
     PrepareFwUpload,
     UploadInProgress,
     UploadFinished,
+    FlashEraseFinish(bool),
+    FlashWriteFinish(bool),
+    FlashCrcOk(bool),
 }
 
 #[derive(Clone, Copy, PartialEq)]

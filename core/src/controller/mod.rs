@@ -20,7 +20,7 @@ mod menu;
 pub use menu::{close_menu_display, MenuControl};
 
 mod fw_update;
-use fw_update::SwUpdateController;
+use fw_update::FwUpdateController;
 
 mod sound;
 pub use sound::{
@@ -45,7 +45,6 @@ use crate::{
     PersistenceItem, SdCardCmd, VarioMode,
 };
 use helpers::nmea_cyclic_200ms;
-use can_update::ReceivingDevice;
 
 #[allow(unused_imports)]
 use micromath::F32Ext;
@@ -76,13 +75,12 @@ pub enum Timer {
 pub const MAX_PERS_IDS: usize = 8;
 
 pub struct CoreController {
-    pub can_rec_device: ReceivingDevice,
     pub polar: Polar,
     pub drain_control: DrainControl,
     pub flash_control: FlashControl,
     pub speed_to_fly_control: SpeedToFlyControl,
     pub gear_alarm_control: GearAlarmControl,
-    sw_update: SwUpdateController,
+    fw_update_control: FwUpdateController,
     sound_control: SoundControl,
     ms: u16,
     last_vario_mode: VarioMode,
@@ -128,7 +126,6 @@ impl CoreController {
         let mut polar = Polar::default();
         polar.recalc_glider(&core_model.glider_data);
         Self {
-            can_rec_device: ReceivingDevice::new(core_model.config.uuid),
             polar,
             drain_control: DrainControl::default(),
             flash_control: FlashControl::default(),
@@ -137,7 +134,7 @@ impl CoreController {
             sound_control: SoundControl::default(),
             ms: 0,
             last_vario_mode: VarioMode::Vario,
-            sw_update: SwUpdateController::new(),
+            fw_update_control: FwUpdateController::new(core_model),
             av2_climb_rate,
             av_speed_to_fly,
             circle_stats: CircleStats::default(),
@@ -272,11 +269,19 @@ impl CoreController {
             DeviceEvent::UploadFinished => {
                 core_model.config.display_active = core_model.config.last_display_active
             }
-
+            DeviceEvent::FlashEraseFinish(success) => {
+                self.bintrans_flash_completed(core_model, *success);
+            }
+            DeviceEvent::FlashWriteFinish(success) => {
+                self.bintrans_flash_completed(core_model, *success);
+            }
+            DeviceEvent::FlashCrcOk(success) => {
+                self.bintrans_flash_completed(core_model, *success);
+            }
             _ => (),
         }
         if core_model.config.display_active == DisplayActive::FirmwareUpdate {
-            self.sw_update.device_action(core_model, device_event);
+            self.fw_update_control.device_action(core_model, device_event);
             self.send_idle_event(IdleEvent::SdCardItem(SdCardCmd::SwUpdateAccepted))
         }
     }

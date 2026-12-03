@@ -1,6 +1,6 @@
 use defmt::trace;
 
-use crate::{driver::*, install_and_restart, update_available, DevController};
+use crate::{DevController, copy_update_from_sdcard, driver::*, install_and_restart, utils::{HW_VERSION, SW_VERSION, flash_erase, flash_write, upper_flash_crc, upper_flash_has_fw_image}};
 use corelib::{CIdleEvents, CoreModel, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems, SdCardCmd};
 use fugit::ExtU32;
 use stm32h7xx_hal::{
@@ -33,18 +33,21 @@ impl IdleLoop {
         let amplifier = Amplifier::new(I2cManager::clone());
         dc.core().recalc_glider(cm);
 
-        if let Some(version) = update_available() {
-            // When software update is on the way, no watchdog is used
+        // find a new image on sdcard and copy it to upper flash
+        copy_update_from_sdcard();
+
+        // a new image in upper flash (from sdcard or from can bus)?
+        if let Some(version) = upper_flash_has_fw_image(SW_VERSION, HW_VERSION) {
+            // if yes => inform application to show the software update screen
             let event = Event::DeviceItem(DeviceEvent::FwAvailable(version));
             let _ = q_events.enqueue(event);
             trace!("Update available: {}", version);
-        } else {
-            // Normal mode without update, activate watchdog
-            // Watchdog starts only in release builds
-            if !cfg!(debug_assertions) {
-                watchdog.start(1000.millis());
-                trace!("Start watchdog");
-            }
+        }
+
+        // Watchdog starts only in release builds
+        if !cfg!(debug_assertions) {
+            watchdog.start(1000.millis());
+            trace!("Start watchdog");
         }
 
         IdleLoop {
@@ -78,7 +81,7 @@ impl IdleLoop {
                 let idle_event = self.queue_to_idle_task.dequeue().unwrap();
                 match idle_event {
                     IdleEvent::SetEepromItem(item) => {
-                        trace!("Save to EEPROM '{:?}'", item.id as u32);
+                        trace!("Save to EEPROM '{:?}'", item.id);
                         self.eeprom.write_item(item).unwrap();
                     }
                     IdleEvent::ClearEepromItems(items_list) => {
@@ -99,6 +102,8 @@ impl IdleLoop {
                                 if self.q_events.enqueue(event).is_ok() {
                                     delay_ms(200); // Give the display a chance to update
                                     trace!("Sw update is accepted");
+                                    self.watchdog.feed();
+                                    self.watchdog.start(20.secs());
                                     install_and_restart();
                                 }
                             }
@@ -112,15 +117,37 @@ impl IdleLoop {
                     IdleEvent::DateTime(date_time) => {
                         // Set date and time for PANIC.LOG
                         if let Some(reset_watch) = ResetWatch::init() {
-                            reset_watch.date_time().clone_from(&date_time);
+                            reset_watch.set_date_time(date_time);
                         }
                     }
-                    IdleEvent::ResetDevice(_reason) => {
+                    IdleEvent::ResetDevice(reason) => {
                         trace!("Reset Device");
+                        if let Some(reset_watch) = ResetWatch::init() {
+                            reset_watch.set_reset_reason(reason);
+                        }
                         loop {} // Wait until watchdog reset the device
                     }
                     IdleEvent::Output1(_) | IdleEvent::Output2(_) => (),
-                }
+                    IdleEvent::FlashErase(size) => {
+                        self.watchdog.feed();
+                        self.watchdog.start(10.secs());
+                        let result = flash_erase(size).is_some();
+                        self.watchdog.feed();
+                        self.watchdog.start(1000.millis());
+                        let event = Event::DeviceItem(DeviceEvent::FlashEraseFinish(result));
+                        let _ = self.q_events.enqueue(event);
+                    }
+                    IdleEvent::FlashWrite(offset, bytes ) => {
+                        let result = flash_write(offset, bytes).is_some();
+                        let event = Event::DeviceItem(DeviceEvent::FlashWriteFinish(result));
+                        let _ = self.q_events.enqueue(event);
+                    }
+                    IdleEvent::FlashCheckCrc(size, expected_crc) => {
+                        let crc = upper_flash_crc(size);
+                        let event = Event::DeviceItem(DeviceEvent::FlashCrcOk(crc == expected_crc));
+                        let _ = self.q_events.enqueue(event);
+                    }
+                 }
             }
 
             // Sleep and save power at the end

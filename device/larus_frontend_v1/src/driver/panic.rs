@@ -1,7 +1,7 @@
 use super::file_sys::FILE_SYS;
 use crate::SW_VERSION;
 use core::{mem::MaybeUninit, panic::PanicInfo, ptr::addr_of};
-use corelib::{tformat, CoreError, DateTime};
+use corelib::{CoreError, DateTime, ResetReason, tformat};
 use defmt::trace;
 use embedded_sdmmc::{Mode, VolumeIdx};
 
@@ -10,6 +10,8 @@ use embedded_sdmmc::{Mode, VolumeIdx};
 pub struct ResetWatch {
     signature: u32,
     date_time: DateTime,
+    reset_reason: ResetReason,
+    image_size: u32,
     signature2: u32,
 }
 
@@ -30,7 +32,9 @@ impl ResetWatch {
                 &'static mut ResetWatch,
             >(addr_of!(RESET_WATCH));
 
-            if (reset_watch.signature == SIGNATURE) && (reset_watch.signature2 == SIGNATURE2) {
+            if reset_watch.signature == SIGNATURE && 
+                reset_watch.signature2 == SIGNATURE2 &&
+                reset_watch.reset_reason == ResetReason::NoReason {
                 let s =
                     tformat!(50, "Reset - Firmware {}", SW_VERSION.as_string().as_str()).unwrap();
                 let _ = write_panic_msg(s.as_bytes());
@@ -38,6 +42,8 @@ impl ResetWatch {
                 trace!("Initializing panic buffer...");
                 reset_watch.signature = SIGNATURE;
                 reset_watch.date_time = DateTime::new();
+                reset_watch.reset_reason = ResetReason::NoReason;
+                reset_watch.image_size = 0;
                 reset_watch.signature2 = SIGNATURE2;
             }
         }
@@ -60,8 +66,17 @@ impl ResetWatch {
         }
     }
 
-    pub fn date_time(&mut self) -> &mut DateTime {
-        &mut self.date_time
+    pub fn set_date_time(&mut self, date_time: DateTime) {
+        self.date_time = date_time;
+    }
+
+    pub fn set_reset_reason(&mut self, reason: ResetReason) {
+        self.reset_reason = reason;
+    }
+
+    #[allow(unused)]
+    pub fn reset_reason(&self) -> ResetReason {
+        self.reset_reason
     }
 }
 
