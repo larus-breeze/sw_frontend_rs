@@ -263,10 +263,13 @@ impl CoreController {
     fn device_action(&mut self, core_model: &mut CoreModel, device_event: &DeviceEvent) {
         match device_event {
             DeviceEvent::FwAvailable(_) => {
+                core_model.fw_update.state = *device_event;
                 core_model.config.last_display_active = core_model.config.display_active;
                 core_model.config.display_active = DisplayActive::FirmwareUpdate;
+                self.send_idle_event(IdleEvent::SdCardItem(SdCardCmd::SwUpdateAccepted))
             }
             DeviceEvent::UploadFinished => {
+                core_model.fw_update.state = *device_event;
                 core_model.config.display_active = core_model.config.last_display_active
             }
             DeviceEvent::FlashEraseFinish(success) => {
@@ -279,10 +282,6 @@ impl CoreController {
                 self.bintrans_flash_completed(core_model, *success);
             }
             _ => (),
-        }
-        if core_model.config.display_active == DisplayActive::FirmwareUpdate {
-            self.fw_update_control.device_action(core_model, device_event);
-            self.send_idle_event(IdleEvent::SdCardItem(SdCardCmd::SwUpdateAccepted))
         }
     }
 

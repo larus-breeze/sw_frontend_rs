@@ -50,7 +50,7 @@ pub mod basic_config {
     /// The output queue has the following size
     pub const MAX_TX_FRAMES: usize = 10;
     /// The input queue has the size
-    pub const MAX_RX_FRAMES: usize = 30;
+    pub const MAX_RX_FRAMES: usize = 50;
     /// Virtual device address, the default address of the device
     /// that means heartbeat at ßx680
     pub const VDA: u16 = 40;

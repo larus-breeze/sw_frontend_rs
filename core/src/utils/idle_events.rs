@@ -14,9 +14,9 @@ pub enum IdleEvent {
     ResetDevice(ResetReason),
     Output1(PinState),
     Output2(PinState),
-    FlashErase(u32), // size
-    FlashWrite(u32, &'static[u8]), // offset, data
-    FlashCheckCrc(u32, u32), // size, expected_crc
+    FlashErase(u32),                // size
+    FlashWrite(u32, &'static [u8]), // offset, data
+    FlashCheckCrc(u32, u32),        // size, expected_crc
 }
 
 #[derive(Debug, Copy, Clone, PartialEq)]

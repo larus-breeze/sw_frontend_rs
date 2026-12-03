@@ -1,6 +1,9 @@
 use crate::{
-    CoreController, CoreModel, Echo, FloatToLength, FloatToSpeed, FlyMode, IdleEvent, 
-    PersistenceId, VarioMode, controller::persist::{persist_set, set_vario_mode}, model::{GpsState, SystemState, TcrMode, VarioModeControl}, utils::Variant,
+    controller::persist::{persist_set, set_vario_mode},
+    model::{GpsState, SystemState, TcrMode, VarioModeControl},
+    utils::Variant,
+    CoreController, CoreModel, Echo, FloatToLength, FloatToSpeed, FlyMode, IdleEvent,
+    PersistenceId, VarioMode,
 };
 use num::clamp;
 

@@ -99,7 +99,7 @@ where
                 DisplayActive::Horizon => PrimaryView::Horizon(Horizon::new()),
                 DisplayActive::DeviceInfo => PrimaryView::DeviceInfo(DeviceInfo::new()),
                 DisplayActive::FirmwareUpdate => {
-                    let update_state = core_model.control.firmware_update_state;
+                    let update_state = core_model.fw_update.state;
                     PrimaryView::SwUpade(SwUpdate::new(update_state))
                 }
                 DisplayActive::Menu => PrimaryView::MenuView(MenuView::new()),

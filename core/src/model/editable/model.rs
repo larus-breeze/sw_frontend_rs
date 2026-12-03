@@ -1,15 +1,29 @@
 use super::{Content, EditableFuncs, EnumParams, F32Params, ListParams, Params};
 use crate::{
-    CoreController, CoreModel, Echo, PersistenceId, StfSoundMode, controller::{
-        WAVEFORM_RECTANGULAR, WAVEFORM_SAWTOOTH, WAVEFORM_SINE_WAVE, WAVEFORM_TRIANGULAR, Waveform,
-    }, get_snd_spreading_factor, menu, model::{
-        DataSource, DisplayActive, DisplayTheme, VarioNettoMode, config::{
-            ALWAYS_CONTINOUS, CONT_LOWER_MC, CONT_NOT_CONTINUOUS, DEVICE_INFO, HORIZON, UNIT_FEET, UNIT_FPM, UNIT_KMPH, UNIT_KNOTS, UNIT_METER, UNIT_MPH, UNIT_MPS, UnitHeight, UnitHorizontalSpeed, UnitVerticalSpeed, VARIO,
-        }, control::{DATA_SOURCE_FRONTEND, DATA_SOURCE_SENSORBOX, VARIO_NETTO_MODE_NETTO, VARIO_NETTO_MODE_NETTO_PLUS, VARIO_NETTO_MODE_VARIO},
-    }, persist::{self, persist_set}, polar_store, utils::{TString, Variant}, view::viewable::{
+    controller::{
+        Waveform, WAVEFORM_RECTANGULAR, WAVEFORM_SAWTOOTH, WAVEFORM_SINE_WAVE, WAVEFORM_TRIANGULAR,
+    },
+    get_snd_spreading_factor, menu,
+    model::{
+        config::{
+            UnitHeight, UnitHorizontalSpeed, UnitVerticalSpeed, ALWAYS_CONTINOUS, CONT_LOWER_MC,
+            CONT_NOT_CONTINUOUS, DEVICE_INFO, HORIZON, UNIT_FEET, UNIT_FPM, UNIT_KMPH, UNIT_KNOTS,
+            UNIT_METER, UNIT_MPH, UNIT_MPS, VARIO,
+        },
+        control::{
+            DATA_SOURCE_FRONTEND, DATA_SOURCE_SENSORBOX, VARIO_NETTO_MODE_NETTO,
+            VARIO_NETTO_MODE_NETTO_PLUS, VARIO_NETTO_MODE_VARIO,
+        },
+        DataSource, DisplayActive, DisplayTheme, VarioNettoMode,
+    },
+    persist::{self, persist_set},
+    polar_store,
+    utils::{TString, Variant},
+    view::viewable::{
         centerview::{CenterType, CenterView},
         vario_infoview::{Info3View, LineView, Placement},
     },
+    CoreController, CoreModel, Echo, PersistenceId, StfSoundMode,
 };
 use tfmt::Convert;
 
@@ -756,9 +770,13 @@ impl EditableFuncs for StfSoundMode_ {
 
     fn content(cm: &mut CoreModel, _cc: &mut CoreController) -> Content {
         match cm.config.snd_stf_mode {
-            StfSoundMode::ContNotContinuous => Content::Enum(TString::<16>::from_str(CONT_NOT_CONTINUOUS)),
+            StfSoundMode::ContNotContinuous => {
+                Content::Enum(TString::<16>::from_str(CONT_NOT_CONTINUOUS))
+            }
             StfSoundMode::Continuous => Content::Enum(TString::<16>::from_str(ALWAYS_CONTINOUS)),
-            StfSoundMode::ContinuousLowerMc => Content::Enum(TString::<16>::from_str(CONT_LOWER_MC)),
+            StfSoundMode::ContinuousLowerMc => {
+                Content::Enum(TString::<16>::from_str(CONT_LOWER_MC))
+            }
         }
     }
 
@@ -1048,14 +1066,22 @@ impl EditableFuncs for VarioNettoMode_ {
     fn content(cm: &mut CoreModel, _cc: &mut CoreController) -> Content {
         match cm.control.vario_netto_mode {
             VarioNettoMode::Netto => Content::Enum(TString::<16>::from_str(VARIO_NETTO_MODE_NETTO)),
-            VarioNettoMode::NettoPlus => Content::Enum(TString::<16>::from_str(VARIO_NETTO_MODE_NETTO_PLUS)),
+            VarioNettoMode::NettoPlus => {
+                Content::Enum(TString::<16>::from_str(VARIO_NETTO_MODE_NETTO_PLUS))
+            }
             VarioNettoMode::Vario => Content::Enum(TString::<16>::from_str(VARIO_NETTO_MODE_VARIO)),
         }
     }
 
     fn params(_cm: &CoreModel) -> Params {
         Params::Enum(EnumParams {
-            variants: [VARIO_NETTO_MODE_VARIO, VARIO_NETTO_MODE_NETTO, VARIO_NETTO_MODE_NETTO_PLUS, "", ""],
+            variants: [
+                VARIO_NETTO_MODE_VARIO,
+                VARIO_NETTO_MODE_NETTO,
+                VARIO_NETTO_MODE_NETTO_PLUS,
+                "",
+                "",
+            ],
         })
     }
 

@@ -1950,5 +1950,5 @@ pub const POLARS: &[BasicGliderData] = &[
         reference_weight: 530.0,
         handicap: 120,
         polar_values: [[100.0, -0.57], [130.0, -0.72], [160.0, -1.03]],
-    }
+    },
 ];

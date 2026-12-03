@@ -27,9 +27,7 @@ impl ThermalData {
 
         if cm.control.vario_mode != self.last_vario_mode {
             if cm.control.vario_mode == VarioMode::Vario {
-                for climb_data in &mut self.climb_data {
-                    *climb_data = 0.0;
-                }
+                self.climb_data.fill(0.0);
             }
             self.last_vario_mode = cm.control.vario_mode;
         }

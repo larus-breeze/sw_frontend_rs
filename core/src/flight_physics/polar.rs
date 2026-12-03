@@ -1,6 +1,6 @@
-use crate::FloatToSpeed;
 use crate::flight_physics::{polar_store::BasicGliderData, AirSpeed};
 use crate::system_of_units::{Density, Float, FloatToMass, Mass, Speed};
+use crate::FloatToSpeed;
 
 #[allow(unused_imports)]
 use micromath::F32Ext;
@@ -173,7 +173,7 @@ impl Polar {
     }
 
     /// Returns the measured sinkrate - polar sink rate
-    /// 
+    ///
     /// This is in theory equal to the meteorological sink rate
     pub fn netto_sink_rate(&self, sink_rate: Speed, speed: AirSpeed) -> Speed {
         if speed.tas().to_m_s() > 10.0 {
@@ -185,7 +185,7 @@ impl Polar {
     }
 
     /// Returns the expected sinkrate when circling
-    /// 
+    ///
     /// If speed is bigger then best ld, the meteorological sinkrate plus a fixed
     /// offset is returned else the sinkrate is returned
     pub fn netto_plus_sink_rate(&self, sink_rate: Speed, speed: AirSpeed) -> Speed {
@@ -351,46 +351,61 @@ mod tests {
 
         // netto vario
         assert_float_eq!(
-            polar.netto_sink_rate(0.0.m_s(), AirSpeed::from_tas_at_nn(180.0.km_h())).to_m_s(),
+            polar
+                .netto_sink_rate(0.0.m_s(), AirSpeed::from_tas_at_nn(180.0.km_h()))
+                .to_m_s(),
             2.035
         );
 
         assert_float_eq!(
-            polar.netto_sink_rate(1.0.m_s(), AirSpeed::from_tas_at_nn(180.0.km_h())).to_m_s(),
+            polar
+                .netto_sink_rate(1.0.m_s(), AirSpeed::from_tas_at_nn(180.0.km_h()))
+                .to_m_s(),
             3.035
         );
 
         assert_float_eq!(
-            polar.netto_sink_rate(0.0.m_s(), AirSpeed::from_tas_at_nn(80.0.km_h())).to_m_s(),
+            polar
+                .netto_sink_rate(0.0.m_s(), AirSpeed::from_tas_at_nn(80.0.km_h()))
+                .to_m_s(),
             0.586
         );
 
         assert_float_eq!(
-            polar.netto_sink_rate(2.0.m_s(), AirSpeed::from_tas_at_nn(80.0.km_h())).to_m_s(),
+            polar
+                .netto_sink_rate(2.0.m_s(), AirSpeed::from_tas_at_nn(80.0.km_h()))
+                .to_m_s(),
             2.586
         );
 
         // netto vario plus
         assert_float_eq!(
-            polar.netto_plus_sink_rate(0.0.m_s(), AirSpeed::from_tas_at_nn(180.0.km_h())).to_m_s(),
+            polar
+                .netto_plus_sink_rate(0.0.m_s(), AirSpeed::from_tas_at_nn(180.0.km_h()))
+                .to_m_s(),
             2.035 - 0.667
         );
 
         assert_float_eq!(
-            polar.netto_plus_sink_rate(1.0.m_s(), AirSpeed::from_tas_at_nn(180.0.km_h())).to_m_s(),
+            polar
+                .netto_plus_sink_rate(1.0.m_s(), AirSpeed::from_tas_at_nn(180.0.km_h()))
+                .to_m_s(),
             2.035 - 0.667 + 1.0
         );
 
         assert_float_eq!(
-            polar.netto_plus_sink_rate(0.0.m_s(), AirSpeed::from_tas_at_nn(80.0.km_h())).to_m_s(),
+            polar
+                .netto_plus_sink_rate(0.0.m_s(), AirSpeed::from_tas_at_nn(80.0.km_h()))
+                .to_m_s(),
             0.0
         );
 
         assert_float_eq!(
-            polar.netto_plus_sink_rate(2.0.m_s(), AirSpeed::from_tas_at_nn(80.0.km_h())).to_m_s(),
+            polar
+                .netto_plus_sink_rate(2.0.m_s(), AirSpeed::from_tas_at_nn(80.0.km_h()))
+                .to_m_s(),
             2.0
         );
-
     }
 
     #[test]

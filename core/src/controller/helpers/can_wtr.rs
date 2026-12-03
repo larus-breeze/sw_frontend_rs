@@ -81,10 +81,7 @@ impl CoreModel {
                 LE::write_f32(&mut data[2..6], self.glider_data.bugs());
             }
             CanConfigId::Qnh => {
-                LE::write_f32(
-                    &mut data[2..6],
-                    self.sensor.pressure_altitude.qnh().to_pa(),
-                );
+                LE::write_f32(&mut data[2..6], self.sensor.pressure_altitude.qnh().to_pa());
             }
             CanConfigId::PilotWeight => {
                 LE::write_f32(&mut data[2..6], self.glider_data.pilot_weight.to_kg());
