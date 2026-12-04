@@ -34,7 +34,7 @@ cargo run --bin extract_menus -r
 cd ../..
 
 cd doc
-./make_manual.py -i
+"$(realpath ../.venv)/bin/python" make_manual.py -i
 cd ..
 mv doc/*.pdf output
 

@@ -1034,7 +1034,7 @@ version = "0.1.0"
 dependencies = [
  "byteorder",
  "can-update",
- "defmt 0.3.101",
+ "defmt",
  "embedded-graphics",
  "heapless",
  "micromath",
@@ -1173,15 +1173,6 @@ name = "data-url"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5c297a1c74b71ae29df00c3e22dd9534821d60eb9af5a0192823fa2acea70c2a"
-
-[[package]]
-name = "defmt"
-version = "0.3.101"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4deef977660e373c458df605a913d4ab121db0ccd18d1ad6976dff7d37cddb53"
-dependencies = [
- "defmt 1.2.0",
-]
 
 [[package]]
 name = "defmt"
