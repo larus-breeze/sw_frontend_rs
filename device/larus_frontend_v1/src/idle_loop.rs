@@ -1,7 +1,7 @@
 use defmt::trace;
 
 use crate::{DevController, copy_update_from_sdcard, driver::*, install_and_restart, utils::{HW_VERSION, SW_VERSION, flash_erase, flash_write, upper_flash_crc, upper_flash_has_fw_image}};
-use corelib::{CIdleEvents, CoreModel, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems, ResetReason, SdCardCmd};
+use corelib::{CIdleEvents, CoreModel, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems, ResetReason};
 use fugit::ExtU32;
 use stm32h7xx_hal::{
     device::I2C1,
@@ -16,6 +16,7 @@ pub struct IdleLoop {
     queue_from_idle_task: PPersistenceItems,
     q_events: &'static QEvents,
     watchdog: IndependentWatchdog,
+    reset_watch: &'static mut ResetWatch,
 }
 
 impl IdleLoop {
@@ -36,6 +37,9 @@ impl IdleLoop {
         // find a new image on sdcard and copy it to upper flash
         copy_update_from_sdcard();
 
+        // init reset watch: a reboot safe static memory
+        let reset_watch = ResetWatch::init().unwrap();
+
         // a new image in upper flash (from sdcard or from can bus)?
         if let Some(version) = upper_flash_has_fw_image(SW_VERSION, HW_VERSION) {
             // if yes => inform application to show the software update screen
@@ -43,13 +47,14 @@ impl IdleLoop {
             let _ = q_events.enqueue(event);
             trace!("Update available: {}", version);
         } else  {
-            if let Some(reset_watch) = ResetWatch::init() {
-                if reset_watch.reset_reason() == ResetReason::DoUpdate {
-                    let event = Event::DeviceItem(DeviceEvent::UploadFailed);
-                    let _ = q_events.enqueue(event);
-                }
+            if reset_watch.reset_reason() == ResetReason::DoUpdate {
+                trace!("Upper flash has no fw image");
+                let event = Event::DeviceItem(DeviceEvent::UploadFailed);
+                let _ = q_events.enqueue(event);
             }
         }
+
+        reset_watch.set_reset_reason(ResetReason::NoReason);
 
         // Watchdog starts only in release builds
         if !cfg!(debug_assertions) {
@@ -64,6 +69,7 @@ impl IdleLoop {
             queue_from_idle_task,
             q_events,
             watchdog,
+            reset_watch,
         }
     }
 
@@ -102,36 +108,28 @@ impl IdleLoop {
                     IdleEvent::SetGain(gain) => {
                         self.amplifier.set_gain(gain);
                     }
-                    IdleEvent::SdCardItem(item) => {
-                        match item {
-                            SdCardCmd::SwUpdateAccepted => {
-                                let event = Event::DeviceItem(DeviceEvent::Installing);
-                                if self.q_events.enqueue(event).is_ok() {
-                                    delay_ms(200); // Give the display a chance to update
-                                    trace!("Sw update is accepted -> install and restart");
-                                    self.watchdog.feed();
-                                    self.watchdog.start(20.secs());
-                                    install_and_restart();
-                                }
-                            }
-                            // Should never happen, Updates are always accepted
-                            SdCardCmd::SwUpdateCanceled => {
-                                self.watchdog.start(ExtU32::millis(1000));
-                                trace!("Start watchdog");
-                            }
+                    IdleEvent::FwUpdateAccepted => {
+                        let event = Event::DeviceItem(DeviceEvent::Installing);
+                        if self.q_events.enqueue(event).is_ok() {
+                            trace!("Sw update is accepted -> install and restart");
+
+                            // Give the display a chance to update
+                            delay_ms(200); 
+
+                            // feed the dog and set period to 20 seconds
+                            self.watchdog.feed();
+                            self.watchdog.start(20.secs());
+
+                            install_and_restart();
                         }
                     }
                     IdleEvent::DateTime(date_time) => {
                         // Set date and time for PANIC.LOG
-                        if let Some(reset_watch) = ResetWatch::init() {
-                            reset_watch.set_date_time(date_time);
-                        }
+                        self.reset_watch.set_date_time(date_time);
                     }
                     IdleEvent::ResetDevice(reason) => {
                         trace!("Reset Device");
-                        if let Some(reset_watch) = ResetWatch::init() {
-                            reset_watch.set_reset_reason(reason);
-                        }
+                        self.reset_watch.set_reset_reason(reason);
                         loop {} // Wait until watchdog reset the device
                     }
                     IdleEvent::Output1(_) | IdleEvent::Output2(_) => (),

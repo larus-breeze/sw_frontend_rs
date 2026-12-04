@@ -7,7 +7,6 @@ pub enum IdleEvent {
     ClearEepromItems(&'static [PersistenceId]),
     RestoreEepromItems,
     RestoreToSandardProfile,
-    SdCardItem(SdCardCmd),
     FeedTheDog,
     SetGain(u8),
     DateTime(DateTime),
@@ -17,6 +16,7 @@ pub enum IdleEvent {
     FlashErase(u32),                // size
     FlashWrite(u32, &'static [u8]), // offset, data
     FlashCheckCrc(u32, u32),        // size, expected_crc
+    FwUpdateAccepted,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq)]
@@ -58,14 +58,7 @@ impl PinState {
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub enum ResetReason {
     NoReason,
-    PrepareSoftwareUpdate,
     DoUpdate,
-}
-
-#[derive(Debug, Copy, Clone, PartialEq)]
-pub enum SdCardCmd {
-    SwUpdateAccepted,
-    SwUpdateCanceled,
 }
 
 // This queue transports the configuration PersItems from controller to the idle loop.

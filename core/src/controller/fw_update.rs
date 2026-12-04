@@ -1,7 +1,7 @@
 use crate::{
     model::{CoreModel, DisplayActive},
     utils::DeviceEvent,
-    CanFrame, CoreController, Frame, GenericFrame, GenericId, IdleEvent, ResetReason,
+    CanFrame, CoreController, Frame, GenericFrame, GenericId, IdleEvent, KeyEvent, ResetReason,
 };
 
 use can_update::{Payload, ReceivingAction, ReceivingDevice, ReceivingState};
@@ -94,5 +94,17 @@ impl CoreController {
                 }
             }
         }
+    }
+}
+
+pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, _cc: &mut CoreController) {
+    if cm.config.display_active == DisplayActive::FirmwareUpdate {
+        if cm.fw_update.state == DeviceEvent::UploadFailed && *key_event == KeyEvent::BtnEnc {
+            // accept error message
+            cm.fw_update.state = DeviceEvent::UploadFinished;
+            cm.config.display_active = cm.config.last_display_active;
+        }
+        // in firmware update mode all ohter display apps are blocked
+        *key_event = KeyEvent::NoEvent;
     }
 }

@@ -6,7 +6,7 @@ use crate::{
     driver::{delay_ms, QEvents, Storage},
     install_and_restart, update_available, ResetWatch,
 };
-use corelib::{CIdleEvents, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems, SdCardCmd};
+use corelib::{CIdleEvents, DeviceEvent, Eeprom, Event, IdleEvent, PPersistenceItems};
 
 pub struct IdleLoop {
     eeprom: Eeprom<Storage>,
@@ -77,20 +77,12 @@ impl IdleLoop {
                     }
                     IdleEvent::FeedTheDog => self.watchdog.feed(),
                     IdleEvent::SetGain(_) => (), // vario sound on this device not suported
-                    IdleEvent::SdCardItem(item) => {
-                        match item {
-                            SdCardCmd::SwUpdateAccepted => {
-                                let event = Event::DeviceItem(DeviceEvent::Installing);
-                                if self.q_events.enqueue(event).is_ok() {
-                                    delay_ms(200); // Give the display a chance to update
-                                    trace!("Sw update is accepted");
-                                    install_and_restart();
-                                }
-                            }
-                            SdCardCmd::SwUpdateCanceled => {
-                                self.watchdog.start(ExtU32::millis(1000));
-                                trace!("Start watchdog");
-                            }
+                    IdleEvent::FwUpdateAccepted => {
+                        let event = Event::DeviceItem(DeviceEvent::Installing);
+                        if self.q_events.enqueue(event).is_ok() {
+                            delay_ms(200); // Give the display a chance to update
+                            trace!("Sw update is accepted");
+                            install_and_restart();
                         }
                     }
                     IdleEvent::DateTime(date_time) => {

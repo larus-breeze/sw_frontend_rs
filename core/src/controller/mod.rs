@@ -42,7 +42,7 @@ use crate::{
     system_of_units::{FloatToSpeed, Speed},
     utils::{KeyEvent, PIdleEvents, Pt1},
     CPersistenceItems, CoreModel, DeviceEvent, Editable, Event, IdleEvent, InputPinState,
-    PersistenceItem, SdCardCmd, VarioMode,
+    PersistenceItem, VarioMode,
 };
 use helpers::nmea_cyclic_200ms;
 
@@ -266,7 +266,7 @@ impl CoreController {
                 cm.fw_update.state = *device_event;
                 cm.config.last_display_active = cm.config.display_active;
                 cm.config.display_active = DisplayActive::FirmwareUpdate;
-                self.send_idle_event(IdleEvent::SdCardItem(SdCardCmd::SwUpdateAccepted))
+                self.send_idle_event(IdleEvent::FwUpdateAccepted)
             }
             DeviceEvent::UploadFailed => {
                 cm.fw_update.state = *device_event;
@@ -292,15 +292,7 @@ impl CoreController {
 
     // Event handler for keystrokes
     fn key_action(&mut self, cm: &mut CoreModel, mut key_event: KeyEvent) {
-        if cm.config.display_active == DisplayActive::FirmwareUpdate {
-            if cm.fw_update.state == DeviceEvent::UploadFailed && key_event == KeyEvent::BtnEnc {
-                // accept error message
-                cm.fw_update.state = DeviceEvent::UploadFinished;
-                cm.config.display_active = cm.config.last_display_active;
-            }
-            // in firmware update mode all ohter display apps are blocked
-            key_event = KeyEvent::NoEvent;
-        }
+        fw_update::key_action(&mut key_event, cm, self);
         editor::key_action(&mut key_event, cm, self);
         menu::key_action(&mut key_event, cm, self);
         device_info::key_action(&mut key_event, cm, self);

@@ -22,7 +22,7 @@ static mut RESET_WATCH: MaybeUninit<ResetWatch> = unsafe { MaybeUninit::uninit()
 
 impl ResetWatch {
     #[allow(clippy::new_ret_no_self)]
-    pub fn new() {
+    pub fn new() -> &'static mut Self {
         // SAFETY: The signature ensures that we are either dealing with an initialised data
         // structure or are initialising it.
         unsafe {
@@ -45,6 +45,7 @@ impl ResetWatch {
                 reset_watch.reset_reason = ResetReason::NoReason;
                 reset_watch.signature2 = SIGNATURE2;
             }
+            reset_watch
         }
     }
 
