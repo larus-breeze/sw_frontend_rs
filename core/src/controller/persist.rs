@@ -211,6 +211,7 @@ pub enum Echo {
     Nmea,
     Can,
     NmeaAndCan,
+    NmeaAndCanNoEeprom,
 }
 
 /// Store item content into data model
@@ -387,12 +388,14 @@ pub fn persist_set(
         cc.send_idle_event(IdleEvent::ClearEepromItems(SPECIFIC_POLAR_SETTINGS));
     }
 
-    if echo == Echo::Nmea || echo == Echo::NmeaAndCan {
+    // prepare data for NMEA interface
+    if echo == Echo::Nmea || echo == Echo::NmeaAndCan || echo == Echo::NmeaAndCanNoEeprom {
         // Buffer NMEA datagrams in IndexSet
         let _ = cc.nmea_vals.insert(id); // send only last content
     }
 
-    if echo == Echo::Can || echo == Echo::NmeaAndCan {
+    // prepare data to send via CAN bus
+    if echo == Echo::Can || echo == Echo::NmeaAndCan || echo == Echo::NmeaAndCanNoEeprom {
         // Queue directly to canbus
         let frame = cm.can_frame_sys_config(CanConfigId::from(id));
         if let Some(frame) = frame {
@@ -407,7 +410,8 @@ pub fn persist_set(
         }
     }
 
-    if (id as u16) < (PersistenceId::LastItem as u16) {
+    // prepare data to store permanently in EEPROM
+    if echo != Echo::NmeaAndCanNoEeprom && (id as u16) < (PersistenceId::LastItem as u16) {
         let _ = cc.pers_vals.insert(id, item); // Buffer item to write it to EEPROM
     }
 
