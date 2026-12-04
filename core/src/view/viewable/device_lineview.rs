@@ -42,6 +42,7 @@ pub enum DeviceLineView {
     AhrsYaw,
     GnssAccuracityOk,
     MagneticDisturbanceOk,
+    SystemError,
     Ias,
     Tas,
     Density,
@@ -191,6 +192,10 @@ impl DeviceLineView {
             DeviceLineView::MagneticDisturbanceOk => LineInfo {
                 name: "Magn Data: ",
                 value: tformat!(30, "{}", Self::ok(!cm.sensor.magnetic_disturbance_bad())).unwrap(),
+            },
+            DeviceLineView::SystemError => LineInfo {
+                name: "Sys Error: ",
+                value: tformat!(30, "{}", cm.sensor.system_error()).unwrap(),
             },
             DeviceLineView::Ias => LineInfo {
                 name: "IAS: ",

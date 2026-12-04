@@ -117,6 +117,10 @@ impl Sensor {
         (self.larus_box_system_state & 0x0000_0008) != 0
     }
 
+    pub fn system_error(&self) -> bool {
+        (self.larus_box_system_state & 0x0002_0000) != 0
+    }
+
     pub fn set_climb_rate(&mut self, cc: &CoreController, climb_rate: Speed, vnm: VarioNettoMode) {
         self.climb_rate = climb_rate;
         match vnm {

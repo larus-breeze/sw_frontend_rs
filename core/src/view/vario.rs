@@ -146,7 +146,7 @@ impl Vario {
 
         // to save computing power: Only draw the central elements when they are visible.
         if cm.config.overlay_active == OverlayActive::None {
-            if cm.sensor.gnss_velocity_accuracy_bad() || cm.sensor.magnetic_disturbance_bad() {
+            if cm.sensor.system_error() {
                 display.draw_img(cm.device_const.images.attention, sizes.attention_pos, None)?;
             }
 

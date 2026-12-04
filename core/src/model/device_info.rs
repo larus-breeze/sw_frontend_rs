@@ -21,6 +21,7 @@ pub const DEVICE_INFO_CONTENT: &[DeviceLineView] = &[
     DeviceLineView::SensorboxVersion,
     DeviceLineView::GnssAccuracityOk,
     DeviceLineView::MagneticDisturbanceOk,
+    DeviceLineView::SystemError,
     DeviceLineView::AhrsPitch,
     DeviceLineView::AhrsRoll,
     DeviceLineView::AhrsYaw,
