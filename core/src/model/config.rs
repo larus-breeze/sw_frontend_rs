@@ -16,32 +16,50 @@ use num_enum::FromPrimitive;
 /// Possible displays
 #[derive(Clone, Copy, PartialEq, FromPrimitive, Debug)]
 #[repr(u8)]
-pub enum DisplayActive {
+pub enum BaseDisplay {
     #[default]
     Vario,
     Horizon,
     DeviceInfo,
-    Menu,
-    FirmwareUpdate,
 }
 
 pub const DEVICE_INFO: &str = "Device Info";
 pub const HORIZON: &str = "Horizon";
 #[allow(unused)]
 pub const VARIO: &str = "Vario";
-pub const FIRMWARE_UPDATE: &str = "Firmware Update";
-pub const MENU: &str = "Menu";
 
-impl From<&str> for DisplayActive {
+impl From<&str> for BaseDisplay {
     fn from(value: &str) -> Self {
         match value {
-            HORIZON => DisplayActive::Horizon,
-            DEVICE_INFO => DisplayActive::DeviceInfo,
-            FIRMWARE_UPDATE => DisplayActive::FirmwareUpdate,
-            MENU => DisplayActive::Menu,
-            _ => DisplayActive::Vario,
+            HORIZON => BaseDisplay::Horizon,
+            DEVICE_INFO => BaseDisplay::DeviceInfo,
+            _ => BaseDisplay::Vario,
         }
     }
+}
+
+/// Enum mode controls whether the background should be visible or not when editing a data
+/// point.
+#[repr(u8)]
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum OverlayMode {
+    Fullscreen,
+    CircleArea,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Overlay1Display {
+    None,
+    Menu(OverlayMode),
+    FwUpload(OverlayMode),
+    Editor(OverlayMode),
+    Info(OverlayMode),
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Overlay2Display {
+    None,
+    Editor(OverlayMode),
 }
 
 #[derive(Clone, Copy, PartialEq, FromPrimitive, Debug)]
@@ -81,14 +99,6 @@ pub enum TypeOfInfo {
     None,
     WaterBallast,
     GearAlarm,
-}
-
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum OverlayActive {
-    None,
-    Editor,
-    Menu,
-    Info,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, FromPrimitive)]
@@ -286,10 +296,10 @@ impl UnitHeight {
 #[derive(Clone, Copy)]
 pub struct Config {
     pub circle_hysteresis_tc: i8,
-    pub display_active: DisplayActive,
-    pub overlay_active: OverlayActive,
+    pub base_display: BaseDisplay,
+    pub overlay1_display: Overlay1Display,
+    pub overlay2_display: Overlay2Display,
     pub type_of_info: TypeOfInfo,
-    pub last_display_active: DisplayActive,
     pub user_profile: u8,
     pub glider_idx: i32,
     pub volume: i8,
@@ -331,10 +341,10 @@ impl Config {
     pub fn default(theme: &'static Palette, uuid: u32) -> Self {
         Self {
             circle_hysteresis_tc: 7,
-            display_active: DisplayActive::Vario,
-            overlay_active: OverlayActive::None,
+            base_display: BaseDisplay::Vario,
+            overlay1_display: Overlay1Display::None,
+            overlay2_display: Overlay2Display::None,
             type_of_info: TypeOfInfo::None,
-            last_display_active: DisplayActive::Vario,
             user_profile: 0,
             glider_idx: 104,
             volume: 2,
@@ -371,11 +381,5 @@ impl Config {
             club_mode: false,
             usage_code: 0,
         }
-    }
-
-    pub fn is_base_display(&self) -> bool {
-        self.display_active == DisplayActive::Vario
-            || self.display_active == DisplayActive::Horizon
-            || self.display_active == DisplayActive::DeviceInfo
     }
 }

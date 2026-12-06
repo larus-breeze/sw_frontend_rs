@@ -11,7 +11,7 @@ use embedded_graphics::{
 pub struct SwUpdate {}
 
 impl SwUpdate {
-    pub fn new(_update_state: DeviceEvent) -> SwUpdate {
+    pub fn new() -> SwUpdate {
         SwUpdate {}
     }
 

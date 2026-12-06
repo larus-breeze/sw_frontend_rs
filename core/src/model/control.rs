@@ -180,17 +180,6 @@ impl DataSource {
     }
 }
 
-/// Enum mode controls whether the background should be visible or not when editing a data
-/// point.
-#[repr(u8)]
-#[derive(Clone, Copy, PartialEq)]
-pub enum EditMode {
-    Off,
-    Window,
-    Fullscreen,
-    CircleArea,
-}
-
 /// Enum for calculation of thermal climb rate
 #[derive(Clone, Copy, PartialEq)]
 pub enum TcrMode {

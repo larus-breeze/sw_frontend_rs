@@ -1,6 +1,6 @@
 use crate::{HW_VERSION, SW_VERSION};
 use corelib::{
-    DeviceConst, DisplaySizes, EditMode, HorizonSizes, Images, Misc, Palette, Sizes, VarioSizes,
+    DeviceConst, DisplaySizes, OverlayMode, HorizonSizes, Images, Misc, Palette, Sizes, VarioSizes,
 };
 use embedded_graphics::geometry::Point;
 use u8g2_fonts::{fonts, FontRenderer};
@@ -40,7 +40,7 @@ const fn misc() -> Misc {
     Misc {
         sw_version: SW_VERSION,
         hw_version: HW_VERSION,
-        edit_mode: EditMode::CircleArea,
+        overlay_mode: OverlayMode::CircleArea,
     }
 }
 

@@ -1,7 +1,7 @@
 use crate::{
     basic_config::SECTION_EDITOR_TIMEOUT,
     controller::{close_menu_display, helpers::IntToDuration, KeyEvent, Timer},
-    model::{editable::*, DisplayActive, EditMode, OverlayActive},
+    model::{editable::*, BaseDisplay, Overlay1Display, Overlay2Display, OverlayMode},
     persist,
     utils::TString,
     utils::Variant,
@@ -139,7 +139,7 @@ fn edit_list_content(
 }
 
 pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, cc: &mut CoreController) {
-    if cm.control.editor.mode != EditMode::Off {
+    if cm.control.editor.active {
         match key_event {
             KeyEvent::BtnEnc => {
                 cm.control.editor.enter_pushed = true;
@@ -183,25 +183,24 @@ pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, cc: &mut CoreCon
             Params::Cmd(params) => edit_cmd_content(cm, cc, key_event, target, &params),
         }
     }
-    if cm.config.display_active != DisplayActive::Menu
-        && cm.config.overlay_active != OverlayActive::Menu
-    {
+
+    if !cm.control.editor.active && cm.config.overlay1_display == Overlay1Display::None {
         match key_event {
             KeyEvent::Rotary1Left | KeyEvent::Rotary1Right => {
                 activate_editable(Editable::McCready, cm, cc);
                 *key_event = KeyEvent::NoEvent;
             }
             KeyEvent::Rotary2Left | KeyEvent::Rotary2Right => {
-                if cm.config.display_active != DisplayActive::DeviceInfo {
+                if cm.config.base_display != BaseDisplay::DeviceInfo {
                     activate_editable(Editable::Volume, cm, cc);
                     *key_event = KeyEvent::NoEvent;
                 }
             }
             KeyEvent::BtnEncPlusRotary2Left => {
-                let display_active = match cm.config.display_active {
-                    DisplayActive::Horizon => DisplayActive::Vario,
-                    DisplayActive::DeviceInfo => DisplayActive::Horizon,
-                    _ => DisplayActive::DeviceInfo,
+                let display_active = match cm.config.base_display {
+                    BaseDisplay::Horizon => BaseDisplay::Vario,
+                    BaseDisplay::DeviceInfo => BaseDisplay::Horizon,
+                    _ => BaseDisplay::DeviceInfo,
                 };
                 persist::persist_set(
                     cc,
@@ -212,10 +211,10 @@ pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, cc: &mut CoreCon
                 );
             }
             KeyEvent::BtnEncPlusRotary2Right => {
-                let display_active = match cm.config.display_active {
-                    DisplayActive::Horizon => DisplayActive::DeviceInfo,
-                    DisplayActive::DeviceInfo => DisplayActive::Vario,
-                    _ => DisplayActive::Horizon,
+                let display_active = match cm.config.base_display {
+                    BaseDisplay::Horizon => BaseDisplay::DeviceInfo,
+                    BaseDisplay::DeviceInfo => BaseDisplay::Vario,
+                    _ => BaseDisplay::Horizon,
                 };
                 persist::persist_set(
                     cc,
@@ -238,12 +237,19 @@ pub fn activate_editable(editable: Editable, cm: &mut CoreModel, cc: &mut CoreCo
     cm.control.editor.params = editable.params(cm);
     cm.control.editor.content = editable.content(cm, cc);
     cm.control.editor.enter_pushed = false;
-    if cm.config.display_active == DisplayActive::Menu {
-        cm.control.editor.mode = EditMode::Fullscreen
-    } else {
-        cm.control.editor.mode = cm.device_const.misc.edit_mode;
+    cm.control.editor.active = true;
+    match cm.config.overlay1_display {
+        Overlay1Display::Menu(_) => {
+            cm.config.overlay2_display = Overlay2Display::Editor(OverlayMode::Fullscreen)
+        }
+        _ => {
+            cm.config.overlay2_display = Overlay2Display::None;
+            let mode = cm.device_const.misc.overlay_mode;
+            cm.control.editor.mode = mode;
+            cm.config.overlay1_display = Overlay1Display::Editor(mode)
+        }
     }
-    cm.config.overlay_active = OverlayActive::Editor;
+
     cc.scheduler
         .after(crate::Timer::CloseEditFrame, SECTION_EDITOR_TIMEOUT.secs());
 
@@ -255,14 +261,18 @@ pub fn activate_editable(editable: Editable, cm: &mut CoreModel, cc: &mut CoreCo
 
 pub fn close_edit_frame(cm: &mut CoreModel, _cc: &mut CoreController) {
     // Close Editor if open
-    cm.control.editor.mode = EditMode::Off;
-    cm.config.overlay_active = OverlayActive::None;
+    cm.control.editor.active = false;
+    match cm.config.overlay2_display {
+        Overlay2Display::Editor(_) => cm.config.overlay2_display = Overlay2Display::None,
+        _ => cm.config.overlay1_display = Overlay1Display::None,
+    }
 }
 
 #[derive(Clone, Copy)]
 pub struct Editor {
     pub target: Editable,
-    pub mode: EditMode,
+    pub mode: OverlayMode,
+    pub active: bool,
     pub params: Params,
     pub content: Content,
     pub enter_pushed: bool,
@@ -278,7 +288,8 @@ impl Editor {
     pub fn new() -> Self {
         Editor {
             target: Editable::None,
-            mode: EditMode::Off,
+            mode: OverlayMode::Fullscreen,
+            active: false,
             params: Params::String(StringParams {
                 content: TString::<16>::from_str(""),
             }),

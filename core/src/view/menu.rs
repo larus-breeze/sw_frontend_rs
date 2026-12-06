@@ -1,7 +1,7 @@
 use crate::{
     model::{menu::Menu, CoreModel},
     utils::Colors,
-    CoreError, DrawImage, EditMode,
+    CoreError, DrawImage, OverlayMode,
 };
 use u8g2_fonts::types::{FontColor, HorizontalAlignment, VerticalPosition};
 
@@ -14,30 +14,22 @@ use embedded_graphics::{
 };
 
 #[derive(PartialEq)]
-pub struct MenuView {}
+pub struct MenuView {
+    mode: OverlayMode,
+}
 
 impl MenuView {
-    pub fn new() -> MenuView {
-        MenuView {}
+    pub fn new(mode: OverlayMode) -> MenuView {
+        MenuView { mode }
     }
 
-    pub fn draw<D>(
-        &self,
-        display: &mut D,
-        cm: &CoreModel,
-        secondary_view: bool,
-    ) -> Result<(), CoreError>
+    pub fn draw<D>(&self, display: &mut D, cm: &CoreModel) -> Result<(), CoreError>
     where
         D: DrawTarget<Color = Colors, Error = CoreError> + DrawImage,
     {
-        if secondary_view {
-            if cm.device_const.misc.edit_mode == EditMode::CircleArea {
-                self.draw_circle_area_menu(display, cm)
-            } else {
-                self.draw_fullscreen_menu(display, cm)
-            }
-        } else {
-            self.draw_fullscreen_menu(display, cm)
+        match self.mode {
+            OverlayMode::CircleArea => self.draw_circle_area_menu(display, cm),
+            OverlayMode::Fullscreen => self.draw_fullscreen_menu(display, cm),
         }
     }
 

@@ -13,7 +13,7 @@ pub(crate) mod vario;
 pub(crate) mod viewable;
 
 use crate::{
-    model::{CoreModel, DisplayActive, OverlayActive},
+    model::{BaseDisplay, CoreModel, Overlay1Display, Overlay2Display, OverlayMode},
     utils::Colors,
     view::{
         device_info::DeviceInfo, editor::Edit, fw_update::SwUpdate, horizon::Horizon,
@@ -31,19 +31,18 @@ pub const FRAME_RATE: u32 = 10;
 pub const FRAME_RATE: u32 = 20;
 
 #[derive(PartialEq)]
-enum PrimaryView {
+enum BaseView {
     Vario(Vario),
     Horizon(Horizon),
-    SwUpade(SwUpdate),
-    MenuView(MenuView),
     DeviceInfo(DeviceInfo),
 }
 
 #[derive(PartialEq)]
-enum SecondaryView {
+enum OverlayView {
     Edit(Edit),
     MenuView(MenuView),
     InfoView(InfoView),
+    SwUpade(SwUpdate),
 }
 
 pub struct CoreView<D>
@@ -51,99 +50,102 @@ where
     D: DrawTarget<Color = Colors, Error = CoreError> + DrawImage,
 {
     pub display: D,
-    primary_view: PrimaryView,
-    secondary_view: Option<SecondaryView>,
+    base_view: BaseView,
+    overlay_view: Option<OverlayView>,
+    overlay_mode: OverlayMode,
     core_model: CoreModel,
     core_model_1s: CoreModel,
-    last_display_active: DisplayActive,
+    last_base_display: BaseDisplay,
 }
 
 impl<D> CoreView<D>
 where
     D: DrawTarget<Color = Colors, Error = CoreError> + DrawImage,
 {
-    pub fn new(display: D, core_model: &CoreModel) -> Self {
-        let primary_view = PrimaryView::Vario(Vario::new());
-        let cm = *core_model;
+    pub fn new(display: D, cm: &CoreModel) -> Self {
+        let base_view = BaseView::Vario(Vario::new());
+        let cm = *cm;
         CoreView {
             display,
-            primary_view,
-            secondary_view: None,
+            base_view,
+            overlay_view: None,
+            overlay_mode: OverlayMode::Fullscreen,
             core_model: cm,
             core_model_1s: cm,
-            last_display_active: DisplayActive::Vario,
+            last_base_display: BaseDisplay::Vario,
         }
     }
 
-    pub fn prepare(&mut self, core_model: &mut CoreModel) {
+    pub fn prepare(&mut self, cm: &mut CoreModel) {
         // interpolate climb rate
-        core_model.interpolate_climb_rate();
+        cm.interpolate_climb_rate();
 
         // take a snapshot
-        self.core_model = *core_model;
+        self.core_model = *cm;
 
         // every second take another snapshop
-        if core_model.control.alive_ticks.is_multiple_of(10)
-            && core_model.control.alive_ticks != self.core_model_1s.control.alive_ticks
+        if cm.control.alive_ticks.is_multiple_of(10)
+            && cm.control.alive_ticks != self.core_model_1s.control.alive_ticks
         {
-            self.core_model_1s = *core_model;
+            self.core_model_1s = *cm;
         }
 
         // set the orientation
-        self.display.set_rotation(core_model.control.rotation);
+        self.display.set_rotation(cm.control.rotation);
 
-        if core_model.config.display_active != self.last_display_active {
-            self.last_display_active = core_model.config.display_active;
+        if cm.config.base_display != self.last_base_display {
+            self.last_base_display = cm.config.base_display;
 
-            self.primary_view = match core_model.config.display_active {
-                DisplayActive::Horizon => PrimaryView::Horizon(Horizon::new()),
-                DisplayActive::DeviceInfo => PrimaryView::DeviceInfo(DeviceInfo::new()),
-                DisplayActive::FirmwareUpdate => {
-                    let update_state = core_model.fw_update.state;
-                    PrimaryView::SwUpade(SwUpdate::new(update_state))
-                }
-                DisplayActive::Menu => PrimaryView::MenuView(MenuView::new()),
-                _ => PrimaryView::Vario(Vario::new()),
+            self.base_view = match cm.config.base_display {
+                BaseDisplay::Horizon => BaseView::Horizon(Horizon::new()),
+                BaseDisplay::DeviceInfo => BaseView::DeviceInfo(DeviceInfo::new()),
+                _ => BaseView::Vario(Vario::new()),
             };
         }
 
-        self.secondary_view = match core_model.config.overlay_active {
-            OverlayActive::Editor => Some(SecondaryView::Edit(Edit::new(core_model))),
-            OverlayActive::Menu => Some(SecondaryView::MenuView(MenuView::new())),
-            OverlayActive::Info => {
-                InfoView::new(core_model.config.type_of_info).map(SecondaryView::InfoView)
-            }
-            OverlayActive::None => None,
+        (self.overlay_view, self.overlay_mode) = match cm.config.overlay2_display {
+            Overlay2Display::Editor(mode) => (Some(OverlayView::Edit(Edit::new(cm, mode))), mode),
+            Overlay2Display::None => match cm.config.overlay1_display {
+                Overlay1Display::Editor(mode) => {
+                    (Some(OverlayView::Edit(Edit::new(cm, mode))), mode)
+                }
+                Overlay1Display::Menu(mode) => {
+                    (Some(OverlayView::MenuView(MenuView::new(mode))), mode)
+                }
+                Overlay1Display::FwUpload(mode) => {
+                    (Some(OverlayView::SwUpade(SwUpdate::new())), mode)
+                }
+                Overlay1Display::Info(mode) => (
+                    InfoView::new(cm.config.type_of_info).map(OverlayView::InfoView),
+                    mode,
+                ),
+                Overlay1Display::None => (None, OverlayMode::Fullscreen),
+            },
         };
     }
 
     pub fn draw(&mut self) -> Result<(), CoreError> {
-        match &mut self.primary_view {
-            PrimaryView::Vario(vario) => {
-                vario.draw(&mut self.display, &self.core_model, &self.core_model_1s)?
-            }
-            PrimaryView::Horizon(horizon) => horizon.draw(&mut self.display, &self.core_model)?,
-            PrimaryView::DeviceInfo(device_info) => {
-                device_info.draw(&mut self.display, &self.core_model, &self.core_model_1s)?
-            }
-            PrimaryView::MenuView(menu_view) => {
-                menu_view.draw(&mut self.display, &self.core_model, false)?
-            }
-            PrimaryView::SwUpade(sw_update) => {
-                sw_update.draw(&mut self.display, &self.core_model)?
+        if self.overlay_view.is_none() || self.overlay_mode == OverlayMode::CircleArea {
+            match &mut self.base_view {
+                BaseView::Vario(vario) => {
+                    vario.draw(&mut self.display, &self.core_model, &self.core_model_1s)?
+                }
+                BaseView::Horizon(horizon) => horizon.draw(&mut self.display, &self.core_model)?,
+                BaseView::DeviceInfo(device_info) => {
+                    device_info.draw(&mut self.display, &self.core_model, &self.core_model_1s)?
+                }
             }
         }
 
-        if let Some(secondary_view) = &mut self.secondary_view {
+        if let Some(secondary_view) = &mut self.overlay_view {
             match secondary_view {
-                SecondaryView::Edit(edit) => edit.draw(&mut self.display, &self.core_model)?,
-                SecondaryView::MenuView(menu) => {
-                    menu.draw(&mut self.display, &self.core_model, true)?
+                OverlayView::Edit(edit) => edit.draw(&mut self.display, &self.core_model)?,
+                OverlayView::MenuView(menu) => menu.draw(&mut self.display, &self.core_model)?,
+                OverlayView::InfoView(info_view) => {
+                    info_view.draw(&mut self.display, &self.core_model)?
                 }
-                SecondaryView::InfoView(info_view) => {
-                    if self.core_model.config.is_base_display() {
-                        info_view.draw(&mut self.display, &self.core_model)?
-                    }
+                OverlayView::SwUpade(sw_update) => {
+                    sw_update.draw(&mut self.display, &self.core_model)?
                 }
             }
         }

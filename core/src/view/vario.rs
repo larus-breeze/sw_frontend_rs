@@ -1,7 +1,7 @@
 use super::{sprites::*, thermal_data::ThermalData};
 use crate::{
     model::{
-        CoreModel, DataSource, FlyMode, OverlayActive, SystemState, UnitVerticalSpeed, VarioMode,
+        CoreModel, DataSource, FlyMode, Overlay1Display, SystemState, UnitVerticalSpeed, VarioMode,
     },
     utils::Colors,
     CoreError, DrawImage, Image,
@@ -145,7 +145,7 @@ impl Vario {
         display.draw_img(img, sizes.profile_pos, Some(cm.palette().vario.unit))?;
 
         // to save computing power: Only draw the central elements when they are visible.
-        if cm.config.overlay_active == OverlayActive::None {
+        if cm.config.overlay1_display == Overlay1Display::None {
             if cm.sensor.system_error() {
                 display.draw_img(cm.device_const.images.attention, sizes.attention_pos, None)?;
             }

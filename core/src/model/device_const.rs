@@ -2,7 +2,7 @@ use crate::{utils::Colors, CoreModel, HwVersion, SwVersion};
 use embedded_graphics::geometry::Point;
 use u8g2_fonts::FontRenderer;
 
-use super::EditMode;
+use super::OverlayMode;
 
 pub struct DeviceConst {
     pub dark_theme: Palette,
@@ -29,7 +29,7 @@ pub struct Sizes {
 pub struct Misc {
     pub sw_version: SwVersion,
     pub hw_version: HwVersion,
-    pub edit_mode: EditMode,
+    pub overlay_mode: OverlayMode,
 }
 
 pub struct DisplaySizes {

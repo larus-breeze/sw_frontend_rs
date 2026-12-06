@@ -1,5 +1,5 @@
 use crate::{
-    model::{CoreModel, EditMode},
+    model::{CoreModel, OverlayMode},
     utils::{Colors, TString},
     view::viewable::circle_area::draw_info,
     CoreError, DrawImage,
@@ -15,13 +15,15 @@ use u8g2_fonts::types::{FontColor, HorizontalAlignment, VerticalPosition};
 pub struct Edit {
     name_str: &'static str,
     val_str: TString<20>,
+    mode: OverlayMode,
 }
 
 impl Edit {
-    pub fn new(cm: &CoreModel) -> Edit {
+    pub fn new(cm: &CoreModel, mode: OverlayMode) -> Edit {
         Edit {
             name_str: cm.control.editor.get_head_line(),
             val_str: cm.control.editor.get_value_line(cm),
+            mode,
         }
     }
 
@@ -30,21 +32,16 @@ impl Edit {
         D: DrawTarget<Color = Colors, Error = CoreError> + DrawImage,
     {
         self.val_str = cm.control.editor.get_value_line(cm);
-        if cm.config.is_base_display() {
-            match cm.device_const.misc.edit_mode {
-                EditMode::Off => Ok(()),
-                EditMode::CircleArea => draw_info(
-                    display,
-                    cm,
-                    self.name_str,
-                    self.val_str.as_str(),
-                    Some(cm.palette().list_edit.value),
-                ),
-                EditMode::Fullscreen => self.draw_rectangle_editor(display, cm, true),
-                EditMode::Window => self.draw_rectangle_editor(display, cm, false),
-            }
-        } else {
-            self.draw_rectangle_editor(display, cm, true)
+
+        match self.mode {
+            OverlayMode::CircleArea => draw_info(
+                display,
+                cm,
+                self.name_str,
+                self.val_str.as_str(),
+                Some(cm.palette().list_edit.value),
+            ),
+            OverlayMode::Fullscreen => self.draw_rectangle_editor(display, cm, true),
         }
     }
 

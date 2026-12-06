@@ -28,9 +28,7 @@ use crate::{
         RemoteConfig,
     },
     flight_physics::polar_store,
-    model::{
-        DisplayActive, GpsState, UnitHeight, UnitHorizontalSpeed, UnitVerticalSpeed, VarioNettoMode,
-    },
+    model::{GpsState, UnitHeight, UnitHorizontalSpeed, UnitVerticalSpeed, VarioNettoMode},
     set_snd_spreading_factor,
     system_of_units::Speed,
     utils::Variant,
@@ -253,13 +251,7 @@ pub fn restore_item(
             cm.sensor.pressure_altitude.set_qnh(qnh)
         }
         PersistenceId::Bugs => cm.glider_data.set_bugs(item.to_f32()?),
-        PersistenceId::Display => {
-            if cm.config.display_active == DisplayActive::FirmwareUpdate {
-                cm.config.last_display_active = item.to_u8().into();
-            } else {
-                cm.config.display_active = item.to_u8().into();
-            }
-        }
+        PersistenceId::Display => cm.config.base_display = item.to_u8().into(),
         PersistenceId::TcClimbRate => {
             let tc = item.to_f32()?;
             cm.config.av2_climb_rate_tc = tc;

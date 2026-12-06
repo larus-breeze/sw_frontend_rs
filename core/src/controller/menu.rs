@@ -1,9 +1,9 @@
 use crate::{
     basic_config::MENU_TIMEOUT,
-    controller::{editor, helpers::IntToDuration, EditMode, KeyEvent, Timer},
+    controller::{editor, helpers::IntToDuration, KeyEvent, OverlayMode, Timer},
     model::{
         menu::{menu_list, settings_menu, Menu, MenuItemContent, FLIGHT_MENU, ROOT},
-        DisplayActive, OverlayActive,
+        Overlay1Display,
     },
     CoreController, CoreModel, Editable,
 };
@@ -56,12 +56,7 @@ pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, cc: &mut CoreCon
         }
     }
 
-    if cm.control.editor.mode == EditMode::Window {
-        return;
-    }
-    if cm.config.display_active == DisplayActive::Menu
-        || cm.config.overlay_active == OverlayActive::Menu
-    {
+    if let Overlay1Display::Menu(_) = cm.config.overlay1_display {
         cc.scheduler
             .after(crate::Timer::CloseMenu, MENU_TIMEOUT.secs());
         let level = cm.control.menu_control.menu.level;
@@ -111,26 +106,19 @@ pub fn activate_menu(menu: &'static Menu, cm: &mut CoreModel, cc: &mut CoreContr
     cm.control.menu_control.pos[menu.level] = 0;
     cm.control.menu_control.menu = menu;
 
-    if cm.config.display_active != DisplayActive::Menu {
-        cm.config.last_display_active = cm.config.display_active;
-    }
-
-    if menu == &FLIGHT_MENU {
-        cm.config.overlay_active = OverlayActive::Menu;
+    let mode = if menu == &FLIGHT_MENU {
+        cm.device_const.misc.overlay_mode
     } else {
-        cm.config.display_active = DisplayActive::Menu;
-    }
+        OverlayMode::Fullscreen
+    };
+    cm.config.overlay1_display = Overlay1Display::Menu(mode);
+
     cc.scheduler
         .after(crate::Timer::CloseMenu, MENU_TIMEOUT.secs());
 }
 
 pub fn close_menu_display(cm: &mut CoreModel, cc: &mut CoreController) {
-    if cm.config.display_active == DisplayActive::Menu {
-        cm.config.display_active = cm.config.last_display_active;
-    }
-    if cm.config.overlay_active == OverlayActive::Menu {
-        cm.config.overlay_active = OverlayActive::None;
-    }
+    cm.config.overlay1_display = Overlay1Display::None;
     cm.control.menu_control.menu = &ROOT;
     let _ = cc.scheduler.stop(Timer::CloseMenu, false);
 }

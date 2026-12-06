@@ -1,5 +1,5 @@
 use crate::{
-    model::{OverlayActive, TypeOfInfo},
+    model::{Overlay1Display, TypeOfInfo},
     CoreModel, FloatToMass, PinState, VarioMode,
 };
 
@@ -196,17 +196,16 @@ impl DrainControl {
             }
         };
 
+        let mode = cm.device_const.misc.overlay_mode;
         if self.is_flowing {
-            if cm.config.overlay_active == OverlayActive::None {
-                cm.config.overlay_active = OverlayActive::Info;
-                if cm.config.type_of_info == TypeOfInfo::None {
-                    cm.config.type_of_info = TypeOfInfo::WaterBallast;
-                }
+            if cm.config.overlay1_display == Overlay1Display::None {
+                cm.config.overlay1_display = Overlay1Display::Info(mode);
+                cm.config.type_of_info = TypeOfInfo::WaterBallast;
             }
         } else if cm.config.type_of_info == TypeOfInfo::WaterBallast {
             cm.config.type_of_info = TypeOfInfo::None;
-            if cm.config.overlay_active == OverlayActive::Info {
-                cm.config.overlay_active = OverlayActive::None;
+            if cm.config.overlay1_display == Overlay1Display::Info(mode) {
+                cm.config.overlay1_display = Overlay1Display::None;
             }
         }
     }
@@ -438,15 +437,16 @@ impl GearAlarmControl {
             GearPins::TwoPinMode => self.gear_state && self.airbrakes_state,
         };
 
+        let mode = cm.device_const.misc.overlay_mode;
         if alarm {
-            if cm.config.overlay_active == OverlayActive::None {
-                cm.config.overlay_active = OverlayActive::Info;
+            if cm.config.overlay1_display == Overlay1Display::None {
+                cm.config.overlay1_display = Overlay1Display::Info(mode);
                 cm.config.type_of_info = TypeOfInfo::GearAlarm;
             }
         } else if cm.config.type_of_info == TypeOfInfo::GearAlarm {
             cm.config.type_of_info = TypeOfInfo::None;
-            if cm.config.overlay_active == OverlayActive::Info {
-                cm.config.overlay_active = OverlayActive::None;
+            if cm.config.overlay1_display == Overlay1Display::Info(mode) {
+                cm.config.overlay1_display = Overlay1Display::None;
             }
         }
         alarm

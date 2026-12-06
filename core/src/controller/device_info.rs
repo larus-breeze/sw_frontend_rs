@@ -1,5 +1,5 @@
 use crate::{
-    model::{device_info::DEVICE_INFO_CONTENT, DisplayActive},
+    model::{device_info::DEVICE_INFO_CONTENT, BaseDisplay},
     view::{device_info::DEVICE_INFO_LINES, viewable::device_lineview::DeviceLineView},
     CoreController, CoreModel, KeyEvent,
 };
@@ -20,7 +20,7 @@ impl Default for DeviceInfoControl {
 }
 
 pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, _cc: &mut CoreController) {
-    if cm.config.display_active != DisplayActive::DeviceInfo {
+    if cm.config.base_display != BaseDisplay::DeviceInfo {
         return;
     }
 

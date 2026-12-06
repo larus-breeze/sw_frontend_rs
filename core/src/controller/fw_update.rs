@@ -1,5 +1,5 @@
 use crate::{
-    model::{CoreModel, DisplayActive},
+    model::{CoreModel, Overlay1Display, OverlayMode},
     utils::DeviceEvent,
     CanFrame, CoreController, Frame, GenericFrame, GenericId, IdleEvent, KeyEvent, ResetReason,
 };
@@ -65,8 +65,7 @@ impl CoreController {
                     cm.fw_update.image_size = image_size;
                     cm.fw_update.uploaded = 0;
                     cm.fw_update.state = DeviceEvent::PrepareFwUpload;
-                    cm.config.last_display_active = cm.config.display_active;
-                    cm.config.display_active = DisplayActive::FirmwareUpdate;
+                    cm.config.overlay1_display = Overlay1Display::FwUpload(OverlayMode::Fullscreen);
                     let _ = self
                         .queue_to_idle_task
                         .enqueue(IdleEvent::FlashErase(image_size));
@@ -98,11 +97,11 @@ impl CoreController {
 }
 
 pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, _cc: &mut CoreController) {
-    if cm.config.display_active == DisplayActive::FirmwareUpdate {
+    if let Overlay1Display::FwUpload(_) = cm.config.overlay1_display {
         if cm.fw_update.state == DeviceEvent::UploadFailed && *key_event == KeyEvent::BtnEnc {
             // accept error message
             cm.fw_update.state = DeviceEvent::UploadFinished;
-            cm.config.display_active = cm.config.last_display_active;
+            cm.config.overlay1_display = Overlay1Display::None;
         }
         // in firmware update mode all ohter display apps are blocked
         *key_event = KeyEvent::NoEvent;

@@ -38,7 +38,7 @@ use crate::{
     basic_config::{CONTROLLER_TICK_RATE, MAX_TX_FRAMES},
     common::PTxFrames,
     flight_physics::Polar,
-    model::{CirclingDirection, DataSource, DisplayActive, EditMode, VarioModeControl},
+    model::{CirclingDirection, DataSource, Overlay1Display, OverlayMode, VarioModeControl},
     system_of_units::{FloatToSpeed, Speed},
     utils::{KeyEvent, PIdleEvents, Pt1},
     CPersistenceItems, CoreModel, DeviceEvent, Editable, Event, IdleEvent, InputPinState,
@@ -58,7 +58,7 @@ pub enum Direction {
 
 pub enum ControlResult {
     Nothing,
-    Edit(EditMode, Editable),
+    Edit(OverlayMode, Editable),
     NextDisplay(Direction),
 }
 
@@ -264,18 +264,16 @@ impl CoreController {
         match device_event {
             DeviceEvent::FwAvailable(_) => {
                 cm.fw_update.state = *device_event;
-                cm.config.last_display_active = cm.config.display_active;
-                cm.config.display_active = DisplayActive::FirmwareUpdate;
+                cm.config.overlay1_display = Overlay1Display::FwUpload(OverlayMode::Fullscreen);
                 self.send_idle_event(IdleEvent::FwUpdateAccepted)
             }
             DeviceEvent::UploadFailed => {
                 cm.fw_update.state = *device_event;
-                cm.config.last_display_active = cm.config.display_active;
-                cm.config.display_active = DisplayActive::FirmwareUpdate;
+                cm.config.overlay1_display = Overlay1Display::FwUpload(OverlayMode::Fullscreen);
             }
             DeviceEvent::UploadFinished => {
                 cm.fw_update.state = *device_event;
-                cm.config.display_active = cm.config.last_display_active
+                cm.config.overlay1_display = Overlay1Display::None;
             }
             DeviceEvent::FlashEraseFinish(success) => {
                 self.bintrans_flash_completed(cm, *success);

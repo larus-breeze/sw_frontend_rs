@@ -15,11 +15,11 @@ use crate::{
 };
 use calculated::Calculated;
 pub use config::{
-    Config, DisplayActive, DisplayTheme, OverlayActive, StfSoundMode, TypeOfInfo, UnitHeight,
-    UnitHorizontalSpeed, UnitVerticalSpeed,
+    BaseDisplay, Config, DisplayTheme, Overlay1Display, Overlay2Display, OverlayMode, StfSoundMode,
+    TypeOfInfo, UnitHeight, UnitHorizontalSpeed, UnitVerticalSpeed,
 };
 pub use control::{
-    CirclingDirection, Control, DataSource, EditMode, FlyMode, SystemState, TcrMode, VarioMode,
+    CirclingDirection, Control, DataSource, FlyMode, SystemState, TcrMode, VarioMode,
     VarioModeControl, VarioNettoMode,
 };
 use device::Device;

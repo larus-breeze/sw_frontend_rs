@@ -14,7 +14,7 @@ use crate::{
             DATA_SOURCE_FRONTEND, DATA_SOURCE_SENSORBOX, VARIO_NETTO_MODE_NETTO,
             VARIO_NETTO_MODE_NETTO_PLUS, VARIO_NETTO_MODE_VARIO,
         },
-        DataSource, DisplayActive, DisplayTheme, VarioNettoMode,
+        BaseDisplay, DataSource, DisplayTheme, VarioNettoMode,
     },
     persist::{self, persist_set},
     polar_store,
@@ -280,9 +280,9 @@ impl EditableFuncs for Display {
     }
 
     fn content(cm: &mut CoreModel, _cc: &mut CoreController) -> Content {
-        match cm.config.last_display_active {
-            DisplayActive::Horizon => Content::Enum(TString::<16>::from_str(HORIZON)),
-            DisplayActive::DeviceInfo => Content::Enum(TString::<16>::from_str(DEVICE_INFO)),
+        match cm.config.base_display {
+            BaseDisplay::Horizon => Content::Enum(TString::<16>::from_str(HORIZON)),
+            BaseDisplay::DeviceInfo => Content::Enum(TString::<16>::from_str(DEVICE_INFO)),
             _ => Content::Enum(TString::<16>::from_str(VARIO)),
         }
     }
@@ -295,7 +295,7 @@ impl EditableFuncs for Display {
 
     fn set_content(cm: &mut CoreModel, cc: &mut CoreController, content: Content) {
         if let Content::Enum(val) = content {
-            let display_active = DisplayActive::from(val.as_str());
+            let display_active = BaseDisplay::from(val.as_str());
             persist::persist_set(
                 cc,
                 cm,
