@@ -13,6 +13,7 @@ pub struct Calculated {
     pub speed_to_fly_dif: Speed,
     pub speed_to_fly_1s: Speed, // ref. IAS
     pub thermal_climb_rate: Speed,
+    pub thermal_gain: Length,
     pub av2_climb_rate: Speed, // calculated by frontend
     pub circle_diameter: Length,
     pub circle_diameter_valid: bool,
@@ -35,6 +36,7 @@ impl Default for Calculated {
             speed_to_fly_dif: 0.0.km_h(),
             speed_to_fly_1s: 0.0.km_h(),
             thermal_climb_rate: 0.0.m_s(),
+            thermal_gain: 0.0.m(),
             av2_climb_rate: 0.0.m_s(),
             circle_diameter: 0.0.m(),
             circle_diameter_valid: false,

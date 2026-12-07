@@ -1,18 +1,21 @@
 import os
 
 PICS = [
-    "normal-0.png",
-    "normal-1.png",
-    "normal-2.png",
-    "normal-3.png",
-    "club-0.png",
-    "club-1.png",
-    "club-2.png",
-    "club-3.png",
+    # Unit Icons
+    "km_h.png",
+    "mph.png",
+    "kt.png",
 
-    "spiral.png",
-    "straight.png",
+    "m_s.png",
+    "fpm.png",
+    "fpm-100.png",
 
+    "m.png",
+    "ft.png",
+    "V.png",
+    "g.png",
+
+    # Infoview Icons
     "tas.png",
     "speed_to_fly.png",
     "flight_level.png",
@@ -21,36 +24,33 @@ PICS = [
     "true_course.png",
     "circle_delta.png",
     "circle_diameter.png",
-
-    "km_h.png",
-    "mph.png",
-    "kt.png",
-    "m_s.png",
-    "fpm.png",
-    "fpm-100.png",
-    "m.png",
-    "ft.png",
-    "V.png",
     "battery.png",
-
     "g-load.png",
     "pitch.png",
-    "roll_left.png",
-    "roll_right.png",
-    "slip.png",
     "yaw.png",
-    "g.png",
+    "roll_right.png",
+    "roll_left.png",
+
     "Ve.png",
     "ias.png",
+    "delta_h.png",
+    "slip.png",
 
+    # Info 3 Icons
+    "spiral.png",
+    "straight.png",
+
+    # User Icons
     "normal-0.png",
     "normal-1.png",
     "normal-2.png",
     "normal-3.png",
+
     "club-0.png",
     "club-1.png",
     "club-2.png",
     "club-3.png",
+
 ]
 
 EXPORT_DIRS = [

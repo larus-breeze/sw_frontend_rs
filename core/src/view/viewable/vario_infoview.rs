@@ -40,6 +40,7 @@ pub enum LineView {
     EquivalentAirspeed,
     PitchAngle,
     LastElemntNotInUse,
+    ThermalGain,
 }
 
 const TOP_LINE_VIEW: &[LineView] = &[
@@ -58,6 +59,7 @@ const TOP_LINE_VIEW: &[LineView] = &[
     LineView::PitchAngle,
     LineView::SlipAngle,
     LineView::SpeedToFly,
+    LineView::ThermalGain,
     LineView::TrueAirSpeed,
     LineView::TrueCourse,
     LineView::UtcTime,
@@ -79,6 +81,7 @@ const BOTTOM_LINE_VIEW: &[LineView] = &[
     LineView::PitchAngle,
     LineView::SlipAngle,
     LineView::SpeedToFly,
+    LineView::ThermalGain,
     LineView::TrueAirSpeed,
     LineView::TrueCourse,
     LineView::UtcTime,
@@ -160,6 +163,7 @@ impl LineView {
             LineView::EquivalentAirspeed => "Equivalent Air Speed",
             LineView::PitchAngle => "Pitch Angle",
             LineView::None => "None",
+            LineView::ThermalGain => "Thermal Gain",
             LineView::LastElemntNotInUse => "",
         }
     }
@@ -190,6 +194,7 @@ impl LineView {
             LineView::IndicatedAirSpeed => draw_indicated_air_speed(display, cm, pos),
             LineView::EquivalentAirspeed => draw_equivalent_air_speed(display, cm, pos),
             LineView::PitchAngle => draw_pitch_angle(display, cm, pos),
+            LineView::ThermalGain => draw_thermal_gain(display, cm, pos),
             LineView::LastElemntNotInUse => Ok(()),
         }
     }
@@ -838,6 +843,25 @@ where
         img1,
         s.as_str(),
         img2,
+        &cm.device_const.big_font,
+        cm.palette(),
+    )
+}
+
+fn draw_thermal_gain<D>(display: &mut D, cm: &CoreModel, pos: Point) -> Result<(), CoreError>
+where
+    D: DrawTarget<Color = Colors, Error = CoreError> + DrawImage,
+{
+    let s = 
+        cm.config
+            .unit_height
+            .value_str(cm.calculated.thermal_gain);
+    draw_centered_line(
+        display,
+        pos,
+        Some(Image::new(cm.device_const.images.thermal_gain)),
+        s.as_str(),
+        Some(cm.config.unit_height.image(cm)),
         &cm.device_const.big_font,
         cm.palette(),
     )

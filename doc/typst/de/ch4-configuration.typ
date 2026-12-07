@@ -56,6 +56,7 @@ ist aufgelistet welche Informationen an welcher Stelle möglich sind:
 - #keep[*Pitch Angle*] Längsneigung
 - #keep[*Slip Angle*] Schiebewinkel
 - #keep[*Speed to Fly*] Sollfahrt
+- #keep[*Thermal Gain*] Höhengewinn im Aufwind
 - #keep[*True Air Speed*] Wahre Geschwindigkeit gegenüber Luft
 - #keep[*True Course*] Wahrer Kurs
 - #keep[*UTC Time*] UTC Zeit
@@ -80,6 +81,7 @@ ist aufgelistet welche Informationen an welcher Stelle möglich sind:
 - #keep[*Pitch Angle*] Längsneigung
 - #keep[*Slip Angle*] Schiebewinkel
 - #keep[*Speed to Fly*] Sollfahrt
+- #keep[*Thermal Gain*] Höhengewinn im Aufwind
 - #keep[*True Air Speed*] Wahre Geschwindigkeit gegenüber Luft
 - #keep[*True Course*] Wahrer Kurs
 - #keep[*UTC Time*] UTC Zeit

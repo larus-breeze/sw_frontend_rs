@@ -116,6 +116,7 @@ pub struct Images {
     pub spiral: &'static [u8],
     pub straight: &'static [u8],
     pub tas: &'static [u8],
+    pub thermal_gain: &'static[u8],
     pub true_course: &'static [u8],
     pub wp_editor: &'static [u8],
     pub wp_horizon: &'static [u8],

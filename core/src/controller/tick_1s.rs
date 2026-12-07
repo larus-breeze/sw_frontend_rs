@@ -66,8 +66,9 @@ fn speed_to_fly(cm: &mut CoreModel, cc: &mut CoreController) {
                 cm.control.avg_climb_slave_ticks -= 1;
             } else {
                 let tcr = {
-                    let diff_h = (cm.sensor.gps_altitude - cm.control.tcr_start).to_m();
-                    (diff_h / cm.control.tcr_1s_climb_ticks as f32).m_s()
+                    let diff_h = cm.sensor.gps_altitude - cm.control.tcr_start;
+                    cm.calculated.thermal_gain = diff_h;
+                    (diff_h.to_m() / cm.control.tcr_1s_climb_ticks as f32).m_s()
                 };
                 cm.calculated.thermal_climb_rate = tcr;
             }

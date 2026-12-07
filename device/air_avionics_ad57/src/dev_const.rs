@@ -135,6 +135,7 @@ const fn images() -> Images {
         spiral: include_bytes_aligned!(4, "../assets/spiral.lif"),
         straight: include_bytes_aligned!(4, "../assets/straight.lif"),
         tas: include_bytes_aligned!(4, "../assets/tas.lif"),
+        thermal_gain: include_bytes_aligned!(4, "../assets/delta_h.lif"),
         true_course: include_bytes_aligned!(4, "../assets/true_course.lif"),
         wp_editor: include_bytes_aligned!(4, "../assets/wp_editor.lif"),
         wp_horizon: include_bytes_aligned!(4, "../assets/wp_horizon.lif"),
