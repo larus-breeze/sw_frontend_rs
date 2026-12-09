@@ -51,6 +51,9 @@ PICS = [
     "club-2.png",
     "club-3.png",
 
+    # Special Icons
+    "small-gear.png",
+    "simulation.png",
 ]
 
 EXPORT_DIRS = [
