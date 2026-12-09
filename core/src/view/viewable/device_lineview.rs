@@ -22,9 +22,12 @@ pub enum DeviceLineView {
     // headings
     Empty = 0,
     SensorBox,
+    SensorBoxValues,
+    GNSS,
+    DGNSS,
     VarioDisplay,
 
-    // lines of information (Vario Display)
+    // Vario Display
     DisplayVersion = 20,
     SupplyVoltage,
     IluminationVoltage,
@@ -35,28 +38,41 @@ pub enum DeviceLineView {
     InPinSpeedToFly,
     OutPinFlash,
 
-    // lines of information (Sensor Box)
+    // Sensor Box
     SensorboxVersion = 50,
-    AhrsPitch,
-    AhrsRoll,
-    AhrsYaw,
+    HorizonAvailable,
     GnssAccuracityOk,
     MagneticDisturbanceOk,
     SystemError,
+
+    // Sensor Box Values
     Ias,
     Tas,
     Density,
-    Gforce,
-    GpsAltitude,
-    GpsGroundSpeed,
-    GpsTrack,
-    GpsSats,
-    GpsState,
-    NickAngle,
     Pressure,
+    Gforce,
+    AhrsPitch,
+    AhrsRoll,
+    AhrsYaw,
+    NickAngle,
     SlipAngle,
     TurnRate,
-    HorizonAvailable,
+
+    // GNSS
+    GnssAltitude,
+    GnssGroundSpeed,
+    GnssTrack,
+    GnssSats,
+    GnssState,
+
+    // DGNSS
+    GnssHeading,
+    DgnssAccLen,
+    DgnssAccHeading,
+    DgnssBaseLen,
+    DgnssDown,
+    DgnssRelPosE,
+    DgnssRelPosN,
 }
 
 impl DeviceLineView {
@@ -102,6 +118,9 @@ impl DeviceLineView {
             DeviceLineView::Empty => Some(""),
             DeviceLineView::SensorBox => Some("Sensor Box"),
             DeviceLineView::VarioDisplay => Some("Vario Display"),
+            DeviceLineView::SensorBoxValues => Some("Sensor Box Values"),
+            DeviceLineView::GNSS => Some("GNSS"),
+            DeviceLineView::DGNSS => Some("DGNSS"),
             _ => None,
         }
     }
@@ -213,25 +232,81 @@ impl DeviceLineView {
                 name: "G-Force: ",
                 value: tformat!(30, "{:.1} m/s²", cm.sensor.g_force.to_m_s2()).unwrap(),
             },
-            DeviceLineView::GpsAltitude => LineInfo {
-                name: "GNSS Alt: ",
+            DeviceLineView::GnssAltitude => LineInfo {
+                name: "Altitude: ",
                 value: tformat!(30, "{:.0} m", cm.sensor.gps_altitude.to_m()).unwrap(),
             },
-            DeviceLineView::GpsGroundSpeed => LineInfo {
-                name: "GNSS GS: ",
+            DeviceLineView::GnssGroundSpeed => LineInfo {
+                name: "Groundspeed: ",
                 value: tformat!(30, "{:.0} km/h", cm.sensor.gps_ground_speed.to_km_h()).unwrap(),
             },
-            DeviceLineView::GpsTrack => LineInfo {
-                name: "GNSS Track: ",
+            DeviceLineView::GnssTrack => LineInfo {
+                name: "Track: ",
                 value: tformat!(30, "{:.0}°", cm.sensor.gps_track.to_degrees()).unwrap(),
             },
-            DeviceLineView::GpsSats => LineInfo {
-                name: "GNSS Sats: ",
+            DeviceLineView::GnssHeading => LineInfo {
+                name: "Heading: ",
+                value: if cm.sensor.dgnss_available() {
+                    tformat!(30, "{:.0}°", cm.sensor.gps_heading.to_degrees()).unwrap()
+                } else {
+                    tformat!(30, "-").unwrap()
+                },
+            },
+            DeviceLineView::GnssSats => LineInfo {
+                name: "Sat Count: ",
                 value: tformat!(30, "{}", cm.sensor.gps_sats).unwrap(),
             },
-            DeviceLineView::GpsState => LineInfo {
-                name: "GNSS State: ",
+            DeviceLineView::GnssState => LineInfo {
+                name: "State: ",
                 value: tformat!(30, "{}", cm.sensor.gps_state.as_str()).unwrap(),
+            },
+            DeviceLineView::DgnssAccLen => LineInfo {
+                name: "Len Acc: ",
+                value: if cm.sensor.dgnss_available()  {
+                    tformat!(30, "{:.0} cm", cm.sensor.dgps_acc_len.to_cm()).unwrap()
+                } else {
+                    tformat!(30, "-").unwrap()
+                },
+            },
+            DeviceLineView::DgnssAccHeading => LineInfo {
+                name: "Hdg Acc: ",
+                value: if cm.sensor.dgnss_available()  {
+                    tformat!(30, "{:.1} °", cm.sensor.dgps_acc_heading.to_degrees()).unwrap()
+                } else {
+                    tformat!(30, "-").unwrap()
+                },
+            },
+            DeviceLineView::DgnssBaseLen => LineInfo {
+                name: "Base Len: ",
+                value: if cm.sensor.dgnss_available()  {
+                    tformat!(30, "{:.0} cm", cm.sensor.dgps_rel_pos_length.to_cm()).unwrap()
+                } else {
+                    tformat!(30, "-").unwrap()
+                },
+            },
+            DeviceLineView::DgnssDown => LineInfo {
+                name: "Down: ",
+                value: if cm.sensor.dgnss_available()  {
+                    tformat!(30, "{:.0} cm", cm.sensor.dgps_rel_pos_d.to_cm()).unwrap()
+                } else {
+                    tformat!(30, "-").unwrap()
+                },
+            },
+            DeviceLineView::DgnssRelPosE => LineInfo {
+                name: "RelPosE: ",
+                value: if cm.sensor.dgnss_available()  {
+                    tformat!(30, "{:.0} cm", cm.sensor.dgps_rel_pos_e.to_cm()).unwrap()
+                } else {
+                    tformat!(30, "-").unwrap()
+                },
+            },
+            DeviceLineView::DgnssRelPosN => LineInfo {
+                name: "RelPosN: ",
+                value: if cm.sensor.dgnss_available()  {
+                    tformat!(30, "{:.0} cm", cm.sensor.dgps_rel_pos_n.to_cm()).unwrap()
+                } else {
+                    tformat!(30, "-").unwrap()
+                },
             },
             DeviceLineView::NickAngle => LineInfo {
                 name: "Nick Angle: ",
@@ -255,12 +330,15 @@ impl DeviceLineView {
             },
 
             // These are empty or header lines, so this never can be addressed
-            DeviceLineView::Empty | DeviceLineView::SensorBox | DeviceLineView::VarioDisplay => {
-                LineInfo {
-                    name: "Error",
-                    value: tformat!(30, "Error").unwrap(),
-                }
-            }
+            DeviceLineView::Empty
+            | DeviceLineView::SensorBox
+            | DeviceLineView::VarioDisplay 
+            | DeviceLineView::DGNSS
+            | DeviceLineView::SensorBoxValues
+            | DeviceLineView::GNSS => LineInfo {
+                name: "Error",
+                value: tformat!(30, "Error").unwrap(),
+            },
         };
         if cm.control.system_state == SystemState::NoCom && (*self as u8) >= 50 {
             lv.value = tformat!(30, "-").unwrap();

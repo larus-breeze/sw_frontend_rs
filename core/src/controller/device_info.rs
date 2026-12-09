@@ -25,16 +25,18 @@ pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, _cc: &mut CoreCo
     }
 
     match key_event {
-        KeyEvent::Rotary2Left => {
+        KeyEvent::Rotary2Left | KeyEvent::Rotary1Left => {
             if cm.control.device_info_control.index > 0 {
                 cm.control.device_info_control.index -= 1;
             }
+            *key_event = KeyEvent::NoEvent 
         }
-        KeyEvent::Rotary2Right
+        KeyEvent::Rotary2Right | KeyEvent::Rotary1Right => {
             if cm.control.device_info_control.index
-                < (DEVICE_INFO_CONTENT.len() - DEVICE_INFO_LINES) as u32 =>
-        {
-            cm.control.device_info_control.index += 1;
+                < (DEVICE_INFO_CONTENT.len() - DEVICE_INFO_LINES) as u32 {
+                cm.control.device_info_control.index += 1;
+            }
+            *key_event = KeyEvent::NoEvent 
         }
         _ => (),
     }

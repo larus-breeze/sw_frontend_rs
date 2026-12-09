@@ -48,9 +48,16 @@ pub struct Sensor {
     pub gps_lat: Latitude,
     pub gps_lon: Longitude,
     pub gps_track: Angle,
+    pub gps_heading: Angle,
     pub gps_ground_speed: Speed,
     pub gps_sats: u8,
     pub gps_state: GpsState,
+    pub dgps_acc_len: Length,
+    pub dgps_acc_heading: Angle,
+    pub dgps_rel_pos_n: Length,
+    pub dgps_rel_pos_e: Length,
+    pub dgps_rel_pos_d: Length,
+    pub dgps_rel_pos_length: Length,
     pub nick_angle: Angle,
     pub pressure: Pressure,
     pub pressure_altitude: PressureAltitude,
@@ -82,9 +89,16 @@ impl Default for Sensor {
             gps_lat: Latitude(0.0_f64.deg()),
             gps_lon: Longitude(0.0_f64.deg()),
             gps_track: 0.0_f32.deg(),
+            gps_heading: 0.0_f32.deg(),
             gps_ground_speed: 0.0.m_s(),
             gps_sats: 0,
             gps_state: GpsState::NoGps,
+            dgps_acc_len: 0.0.m(),
+            dgps_acc_heading: 0.0_f32.deg(),
+            dgps_rel_pos_n: 0.0.m(),
+            dgps_rel_pos_e: 0.0.m(),
+            dgps_rel_pos_d: 0.0.m(),
+            dgps_rel_pos_length: 0.0.m(),
             nick_angle: 0.0_f32.deg(),
             pressure: Pressure::AT_NN(),
             pressure_altitude: PressureAltitude::default(),
@@ -101,6 +115,10 @@ impl Default for Sensor {
 }
 
 impl Sensor {
+    pub fn dgnss_available(&self) -> bool {
+        self.gps_state == GpsState::HeadingAvail
+    }
+
     pub fn horizon_blocked(&self) -> bool {
         (self.larus_box_system_state & 0x0001_0000) != 0
     }

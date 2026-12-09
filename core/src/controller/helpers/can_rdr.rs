@@ -512,6 +512,35 @@ impl CoreController {
                     }
                 }
             }
+            gps::ACCURACY => {
+                if let Some(acc_len) = rdr.pop_f32() {
+                    cm.sensor.dgps_acc_len = acc_len.m();
+                }
+                if let Some(acc_heading) = rdr.pop_f32() {
+                    cm.sensor.dgps_acc_heading = acc_heading.rad();
+                }
+            }
+            gps::HEADING => {
+                if let Some(heading) = rdr.pop_f32() {
+                    cm.sensor.gps_heading = heading.rad();
+                }
+            }
+            gps::REL_POS_NE => {
+                if let Some(rel_pos_n) = rdr.pop_f32() {
+                    cm.sensor.dgps_rel_pos_n = rel_pos_n.m();
+                }
+                if let Some(rel_pos_e) = rdr.pop_f32() {
+                    cm.sensor.dgps_rel_pos_e = rel_pos_e.m();
+                }
+            }
+            gps::REL_POS_D_LENGTH => {
+                if let Some(rel_pos_d) = rdr.pop_f32() {
+                    cm.sensor.dgps_rel_pos_d = rel_pos_d.m();
+                }
+                if let Some(rel_pos_length) = rdr.pop_f32() {
+                    cm.sensor.dgps_rel_pos_length = rel_pos_length.m();
+                }
+            }
             _ => (),
         }
     }

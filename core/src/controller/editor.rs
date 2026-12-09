@@ -187,8 +187,10 @@ pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, cc: &mut CoreCon
     if !cm.control.editor.active && cm.config.overlay1_display == Overlay1Display::None {
         match key_event {
             KeyEvent::Rotary1Left | KeyEvent::Rotary1Right => {
-                activate_editable(Editable::McCready, cm, cc);
-                *key_event = KeyEvent::NoEvent;
+                if cm.config.base_display != BaseDisplay::DeviceInfo {
+                    activate_editable(Editable::McCready, cm, cc);
+                    *key_event = KeyEvent::NoEvent;
+                }
             }
             KeyEvent::Rotary2Left | KeyEvent::Rotary2Right => {
                 if cm.config.base_display != BaseDisplay::DeviceInfo {
