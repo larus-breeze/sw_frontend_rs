@@ -7,7 +7,7 @@ use crate::{
         persist, Echo,
     },
     into_range_0_360, into_range_180_180,
-    model::{editable::Content, GpsState, VarioModeControl},
+    model::{editable::Content, GpsState, VarioModeControl, VisibleIcon},
     persist::set_vario_mode,
     AirSpeed, Angle, CanFrame, CoreController, CoreModel, Date, DateTime, F64ToCoord,
     FloatToAcceleration, FloatToAngularVelocity, FloatToDensity, FloatToLength, FloatToMass,
@@ -429,6 +429,11 @@ impl CoreController {
             sensor::SYSTEM_STATE_GIT_TAG => {
                 if let Some(value) = rdr.pop_u32() {
                     cm.sensor.larus_box_system_state = value;
+                    if cm.sensor.system_error() {
+                        cm.control.vislible_icons.show(VisibleIcon::Attention);
+                    } else {
+                        cm.control.vislible_icons.hide(VisibleIcon::Attention);
+                    }
                 }
             }
             sensor::CONFIG_VALUE => {

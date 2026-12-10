@@ -146,8 +146,9 @@ impl Vario {
 
         // to save computing power: Only draw the central elements when they are visible.
         if cm.config.overlay1_display == Overlay1Display::None {
-            if cm.sensor.system_error() {
-                display.draw_img(cm.device_const.images.attention, sizes.attention_pos, None)?;
+            for icon in cm.control.vislible_icons.iter() {
+                let icon_data = icon.icon_data(cm).unwrap();
+                display.draw_img(icon_data.image, icon_data.pos, None)?;
             }
 
             // draw center view

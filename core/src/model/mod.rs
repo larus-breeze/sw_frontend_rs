@@ -24,7 +24,8 @@ pub use control::{
 };
 use device::Device;
 pub use device_const::{
-    DeviceConst, DisplaySizes, HorizonSizes, Images, Misc, Palette, Sizes, VarioSizes, VisibleIconData,
+    DeviceConst, DisplaySizes, HorizonSizes, Images, Misc, Palette, Sizes, VarioSizes,
+    VisibleIconData,
 };
 pub use editable::Editable;
 pub use sensor::{GpsState, Sensor};

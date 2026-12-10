@@ -88,15 +88,15 @@ const fn vario_sizes() -> VarioSizes {
         icons: [ 
             VisibleIconData { 
                 image: include_bytes_aligned!(4, "../assets/simulation.lif"),
-                pos: Point::new(90, 160),
+                pos: Point::new(50, 140),
             },
             VisibleIconData { 
                 image: include_bytes_aligned!(4, "../assets/small-gear.lif"),
-                pos: Point::new(90, 160),
+                pos: Point::new(60, 180),
             },
             VisibleIconData { 
                 image: include_bytes_aligned!(4, "../assets/attention.lif"),
-                pos: Point::new(90, 160),
+                pos: Point::new(60, 98),
             },
         ]
     }

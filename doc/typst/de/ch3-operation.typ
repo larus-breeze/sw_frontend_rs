@@ -373,8 +373,13 @@ erkennbar.]
 == #hr[Alarmanzeige]
 
 #tr[Beim Auftreten eines Alarms wird die aktuell gewählte Basisanzeige durch eine entsprechende 
-Warnmeldung überlagert. Gleichzeitig erfolgt eine akustische Signalisierung. Die Alarmanzeige 
-bleibt so lange aktiv, bis die auslösende Bedingung nicht mehr vorliegt.
+Warnmeldung überlagert. Gleichzeitig erfolgt eine akustische Warnung. Die Warnmeldung bleibt so 
+lange aktiv, bis die alarmauslösende Bedingung nicht mehr vorliegt. Alternativ kann der Pilot den 
+Alarm durch einen langen Tastendruck quittieren.
+
+Nach der Quittierung kehrt das Vario-Display zur Normalanzeige zurück und die akustische Warnung 
+verstummt. Solange die alarmauslösende Bedingung weiterhin besteht, weist ein kleines Symbol im 
+Display auf den noch aktiven Alarm hin.
 
 Auf diese Weise lässt sich beispielsweise eine Fahrwerkswarnung realisieren. Hierzu müssen die 
 angeschlossenen Geber und deren Signalzuordnung in der Konfiguration entsprechend festgelegt 

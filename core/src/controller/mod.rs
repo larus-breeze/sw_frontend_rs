@@ -40,7 +40,6 @@ use crate::{
     flight_physics::Polar,
     model::{
         CirclingDirection, DataSource, Overlay1Display, OverlayMode, TypeOfInfo, VarioModeControl,
-        VisibleIcon,
     },
     system_of_units::{FloatToSpeed, Speed},
     utils::{KeyEvent, PIdleEvents, Pt1},
@@ -298,7 +297,7 @@ impl CoreController {
                 if cm.config.type_of_info == TypeOfInfo::GearAlarm {
                     self.sound_control
                         .set_scenario(sound::SoundScenario::GearAlarm, false);
-                    cm.control.vislible_icons.show(VisibleIcon::GearAlarm);
+                    self.gear_alarm_control.silent_mode(cm);
                 }
             }
             key_event = KeyEvent::NoEvent;

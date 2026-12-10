@@ -23,8 +23,8 @@ pub enum DeviceLineView {
     Empty = 0,
     SensorBox,
     SensorBoxValues,
-    GNSS,
-    DGNSS,
+    Gnss,
+    Dgnss,
     VarioDisplay,
 
     // Vario Display
@@ -119,8 +119,8 @@ impl DeviceLineView {
             DeviceLineView::SensorBox => Some("Sensor Box"),
             DeviceLineView::VarioDisplay => Some("Vario Display"),
             DeviceLineView::SensorBoxValues => Some("Sensor Box Values"),
-            DeviceLineView::GNSS => Some("GNSS"),
-            DeviceLineView::DGNSS => Some("DGNSS"),
+            DeviceLineView::Gnss => Some("GNSS"),
+            DeviceLineView::Dgnss => Some("DGNSS"),
             _ => None,
         }
     }
@@ -333,9 +333,9 @@ impl DeviceLineView {
             DeviceLineView::Empty
             | DeviceLineView::SensorBox
             | DeviceLineView::VarioDisplay
-            | DeviceLineView::DGNSS
+            | DeviceLineView::Dgnss
             | DeviceLineView::SensorBoxValues
-            | DeviceLineView::GNSS => LineInfo {
+            | DeviceLineView::Gnss => LineInfo {
                 name: "Error",
                 value: tformat!(30, "Error").unwrap(),
             },

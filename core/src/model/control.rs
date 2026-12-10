@@ -1,7 +1,7 @@
 use crate::{
     controller::{CanActive, DeviceInfoControl, Editor},
     system_of_units::{FloatToLength, FloatToSpeed, Length, Speed},
-    MenuControl, PinState, Rotation,
+    CoreModel, MenuControl, PinState, Rotation, VisibleIconData,
 };
 use num_enum::FromPrimitive;
 
@@ -221,7 +221,7 @@ impl Default for HwPins {
 }
 
 #[repr(u8)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub enum VisibleIcon {
     NoIcon = 0b0000_0000,
     Simulate = 0b0000_0001,
@@ -240,14 +240,19 @@ impl From<u8> for VisibleIcon {
     }
 }
 
-#[derive(Clone, Copy)]
-pub struct VisibleIcons(u8);
-
-impl Default for VisibleIcons {
-    fn default() -> Self {
-        VisibleIcons(0)
+impl VisibleIcon {
+    pub fn icon_data(&self, cm: &CoreModel) -> Option<&'static VisibleIconData> {
+        match self {
+            VisibleIcon::NoIcon => None,
+            VisibleIcon::Simulate => Some(&cm.device_const.sizes.vario.icons[0]),
+            VisibleIcon::GearAlarm => Some(&cm.device_const.sizes.vario.icons[1]),
+            VisibleIcon::Attention => Some(&cm.device_const.sizes.vario.icons[2]),
+        }
     }
 }
+
+#[derive(Clone, Copy, Default)]
+pub struct VisibleIcons(u8);
 
 impl VisibleIcons {
     pub fn show(&mut self, icon: VisibleIcon) {
@@ -265,10 +270,10 @@ impl VisibleIcons {
                 return None;
             }
 
-            let index = bits.trailing_zeros() as u8;
+            let bit = bits.isolate_lowest_one();
             bits &= bits - 1;
 
-            Some(VisibleIcon::from(1 << index))
+            Some(VisibleIcon::from(bit))
         })
     }
 }

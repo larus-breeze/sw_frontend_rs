@@ -359,6 +359,7 @@ pub struct GearAlarmControl {
     pin_airbrakes_function: InPinFunction,
     gear_state: bool,
     airbrakes_state: bool,
+    silent_mode: bool,
 }
 
 impl Default for GearAlarmControl {
@@ -369,6 +370,7 @@ impl Default for GearAlarmControl {
             pin_airbrakes_function: InPinFunction::None,
             gear_state: false,
             airbrakes_state: false,
+            silent_mode: false,
         }
     }
 }
@@ -389,6 +391,15 @@ impl GearAlarmControl {
         };
         cm.control.hw_pins.in_gear = state;
         self.alarm_is_active(cm)
+    }
+
+    pub fn silent_mode(&mut self, cm: &mut CoreModel) {
+        self.silent_mode = true;
+        cm.control.vislible_icons.show(VisibleIcon::GearAlarm);
+        if let Overlay1Display::Info(_) = cm.config.overlay1_display {
+            cm.config.overlay1_display = Overlay1Display::None;
+            cm.config.type_of_info = TypeOfInfo::None;
+        }
     }
 
     pub fn gear_pin_function(&self) -> InPinFunction {
@@ -431,7 +442,7 @@ impl GearAlarmControl {
         self.gear_pins = mode;
     }
 
-    pub fn alarm_is_active(&self, cm: &mut CoreModel) -> bool {
+    pub fn alarm_is_active(&mut self, cm: &mut CoreModel) -> bool {
         let alarm = match self.gear_pins {
             GearPins::OnePinMode => self.gear_state,
             GearPins::TwoPinMode => self.gear_state && self.airbrakes_state,
@@ -439,7 +450,7 @@ impl GearAlarmControl {
 
         let mode = cm.device_const.misc.overlay_mode;
         if alarm {
-            if cm.config.overlay1_display == Overlay1Display::None {
+            if !self.silent_mode && cm.config.overlay1_display == Overlay1Display::None {
                 cm.config.overlay1_display = Overlay1Display::Info(mode);
                 cm.config.type_of_info = TypeOfInfo::GearAlarm;
             }
@@ -451,6 +462,7 @@ impl GearAlarmControl {
                 }
             }
             cm.control.vislible_icons.hide(VisibleIcon::GearAlarm);
+            self.silent_mode = false;
         }
         alarm
     }
