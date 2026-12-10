@@ -18,10 +18,13 @@ pub fn init_can<const MAX_TX_FRAMES: usize>(
         let tx = tx.into_alternate::<9>();
         let can = can_1.can((tx, rx));
         bxcan::Can::builder(can)
-            // APB1 (PCLK1): 42MHz, Bit rate: 1 MBit/s, Sample Point 87.5%
-            // Value was calculated with http://www.bittiming.can-wiki.info/
-            .set_bit_timing(0x001a0002)
-            .set_automatic_retransmit(false)
+            // APB1 (PCLK1) 42 MHz, bit rate 1 MBit/s: BRP 3 -> 14 time quanta
+            // of 71.4 ns per bit (1 + BS1 10 + BS2 3), sample point 78.6%,
+            // SJW 3 tq. BTR = SJW-1 << 24 | BS2-1 << 20 | BS1-1 << 16 | BRP-1.
+            .set_bit_timing(0x0229_0002)
+            // Resend frames destroyed by a bus error or lost in arbitration,
+            // as every other node on the bus does.
+            .set_automatic_retransmit(true)
             .enable()
     };
 

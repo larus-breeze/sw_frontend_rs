@@ -24,17 +24,23 @@ pub fn init_can<const MAX_TX: usize>(
         let tx = tx.into_alternate::<9>().speed(Speed::VeryHigh);
         fdcan_1.fdcan(tx, rx, fdcan_prec)
     };
-    // Kernel Clock 32MHz, Bit rate: 1MBit/s, Sample Point 87.5%
-    // Value was calculated with http://www.bittiming.can-wiki.info/
-    // TODO: use the can_bit_timings crate
+    // Kernel clock 50 MHz (pll1_q_ck), bit rate 1 MBit/s:
+    // 50 MHz / 2 = 25 MHz -> 25 time quanta of 40 ns per bit (1 + 19 + 5),
+    // sample point 80%, SJW 5 tq (200 ns).
+    // A late sample point with a 1 tq SJW (the former 90%) leaves only 100 ns
+    // after the sample point and corrects only 100 ns per edge: sensitive to
+    // ringing and edge jitter.
     let data_bit_timing = NominalBitTiming {
-        prescaler: NonZeroU16::new(5).unwrap(),
-        seg1: NonZeroU8::new(8).unwrap(),
-        seg2: NonZeroU8::new(1).unwrap(),
-        sync_jump_width: NonZeroU8::new(1).unwrap(),
+        prescaler: NonZeroU16::new(2).unwrap(),
+        seg1: NonZeroU8::new(19).unwrap(),
+        seg2: NonZeroU8::new(5).unwrap(),
+        sync_jump_width: NonZeroU8::new(5).unwrap(),
     };
     can.set_nominal_bit_timing(data_bit_timing);
-    can.set_automatic_retransmit(false);
+    // A frame destroyed by a bus error, or one that lost arbitration, is sent
+    // again by the hardware, as every other node on the bus does. Without it
+    // such a frame is lost silently, e.g. a firmware update reply.
+    can.set_automatic_retransmit(true);
 
     can.set_standard_filter(
         StandardFilterSlot::_0,
