@@ -1,6 +1,6 @@
 use crate::{HW_VERSION, SW_VERSION};
 use corelib::{
-    DeviceConst, DisplaySizes, OverlayMode, HorizonSizes, Images, Misc, Palette, Sizes, VarioSizes,
+    DeviceConst, DisplaySizes, OverlayMode, HorizonSizes, Images, Misc, Palette, Sizes, VarioSizes, VisibleIconData,
 };
 use embedded_graphics::geometry::Point;
 use u8g2_fonts::{fonts, FontRenderer};
@@ -85,6 +85,20 @@ const fn vario_sizes() -> VarioSizes {
         wind_len: 150,
         wind_len_min: 80,
         scale_factor: 25.0,
+        icons: [ 
+            VisibleIconData { 
+                image: include_bytes_aligned!(4, "../assets/simulation.lif"),
+                pos: Point::new(90, 160),
+            },
+            VisibleIconData { 
+                image: include_bytes_aligned!(4, "../assets/small-gear.lif"),
+                pos: Point::new(90, 160),
+            },
+            VisibleIconData { 
+                image: include_bytes_aligned!(4, "../assets/attention.lif"),
+                pos: Point::new(90, 160),
+            },
+        ]
     }
 }
 

@@ -32,7 +32,7 @@ pub use controller::persist;
 pub use controller::*;
 pub use model::{
     menu, CoreModel, DeviceConst, DisplaySizes, Editable, FlyMode, HorizonSizes, Images, Misc,
-    OverlayMode, Palette, Sizes, StfSoundMode, VarioMode, VarioSizes,
+    OverlayMode, Palette, Sizes, StfSoundMode, VarioMode, VarioSizes, VisibleIconData,
 };
 pub use view::{CoreView, FRAME_RATE};
 

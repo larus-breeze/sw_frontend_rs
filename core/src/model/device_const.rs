@@ -48,6 +48,11 @@ pub struct HorizonSizes {
     pub lt_rad: u32,
 }
 
+pub struct VisibleIconData {
+    pub image: &'static [u8],
+    pub pos: Point,
+}
+
 pub struct VarioSizes {
     pub stf_diameter: u32, // stf speed to fly
     pub stf_width: u32,
@@ -68,6 +73,7 @@ pub struct VarioSizes {
     pub wind_len: i32,
     pub wind_len_min: i32,
     pub scale_factor: f32, // angle in degrees betwenn 0 and the first entry
+    pub icons: [VisibleIconData; 3],
 }
 
 pub struct Images {
@@ -116,7 +122,7 @@ pub struct Images {
     pub spiral: &'static [u8],
     pub straight: &'static [u8],
     pub tas: &'static [u8],
-    pub thermal_gain: &'static[u8],
+    pub thermal_gain: &'static [u8],
     pub true_course: &'static [u8],
     pub wp_editor: &'static [u8],
     pub wp_horizon: &'static [u8],

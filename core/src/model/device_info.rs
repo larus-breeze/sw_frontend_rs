@@ -15,7 +15,6 @@ pub const DEVICE_INFO_CONTENT: &[DeviceLineView] = &[
     DeviceLineView::InPinGear,
     DeviceLineView::InPinSpeedToFly,
     DeviceLineView::OutPinFlash,
-
     // Sensor Box
     DeviceLineView::Empty,
     DeviceLineView::SensorBox,
@@ -24,7 +23,6 @@ pub const DEVICE_INFO_CONTENT: &[DeviceLineView] = &[
     DeviceLineView::GnssAccuracityOk,
     DeviceLineView::MagneticDisturbanceOk,
     DeviceLineView::SystemError,
-
     DeviceLineView::Empty,
     DeviceLineView::SensorBoxValues,
     DeviceLineView::Ias,
@@ -38,7 +36,6 @@ pub const DEVICE_INFO_CONTENT: &[DeviceLineView] = &[
     DeviceLineView::NickAngle,
     DeviceLineView::SlipAngle,
     DeviceLineView::TurnRate,
-
     DeviceLineView::Empty,
     DeviceLineView::GNSS,
     DeviceLineView::GnssAltitude,
@@ -46,7 +43,6 @@ pub const DEVICE_INFO_CONTENT: &[DeviceLineView] = &[
     DeviceLineView::GnssTrack,
     DeviceLineView::GnssSats,
     DeviceLineView::GnssState,
-
     DeviceLineView::Empty,
     DeviceLineView::DGNSS,
     DeviceLineView::GnssHeading,

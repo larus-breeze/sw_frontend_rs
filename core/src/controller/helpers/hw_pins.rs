@@ -1,5 +1,5 @@
 use crate::{
-    model::{Overlay1Display, TypeOfInfo},
+    model::{Overlay1Display, TypeOfInfo, VisibleIcon},
     CoreModel, FloatToMass, PinState, VarioMode,
 };
 
@@ -443,11 +443,14 @@ impl GearAlarmControl {
                 cm.config.overlay1_display = Overlay1Display::Info(mode);
                 cm.config.type_of_info = TypeOfInfo::GearAlarm;
             }
-        } else if cm.config.type_of_info == TypeOfInfo::GearAlarm {
-            cm.config.type_of_info = TypeOfInfo::None;
-            if cm.config.overlay1_display == Overlay1Display::Info(mode) {
-                cm.config.overlay1_display = Overlay1Display::None;
+        } else {
+            if cm.config.type_of_info == TypeOfInfo::GearAlarm {
+                cm.config.type_of_info = TypeOfInfo::None;
+                if cm.config.overlay1_display == Overlay1Display::Info(mode) {
+                    cm.config.overlay1_display = Overlay1Display::None;
+                }
             }
+            cm.control.vislible_icons.hide(VisibleIcon::GearAlarm);
         }
         alarm
     }

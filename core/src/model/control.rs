@@ -220,6 +220,59 @@ impl Default for HwPins {
     }
 }
 
+#[repr(u8)]
+#[derive(Clone, Copy)]
+pub enum VisibleIcon {
+    NoIcon = 0b0000_0000,
+    Simulate = 0b0000_0001,
+    GearAlarm = 0b0000_0010,
+    Attention = 0b0000_0100,
+}
+
+impl From<u8> for VisibleIcon {
+    fn from(input: u8) -> Self {
+        match input {
+            0b0000_0001 => VisibleIcon::Simulate,
+            0b0000_0010 => VisibleIcon::GearAlarm,
+            0b0000_0100 => VisibleIcon::Attention,
+            _ => VisibleIcon::NoIcon,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct VisibleIcons(u8);
+
+impl Default for VisibleIcons {
+    fn default() -> Self {
+        VisibleIcons(0)
+    }
+}
+
+impl VisibleIcons {
+    pub fn show(&mut self, icon: VisibleIcon) {
+        self.0 |= icon as u8;
+    }
+
+    pub fn hide(&mut self, icon: VisibleIcon) {
+        self.0 &= !(icon as u8);
+    }
+    pub fn iter(&self) -> impl Iterator<Item = VisibleIcon> {
+        let mut bits = self.0;
+
+        core::iter::from_fn(move || {
+            if bits == 0 {
+                return None;
+            }
+
+            let index = bits.trailing_zeros() as u8;
+            bits &= bits - 1;
+
+            Some(VisibleIcon::from(1 << index))
+        })
+    }
+}
+
 /// Metastructure for different control variables
 #[derive(Clone, Copy)]
 pub struct Control {
@@ -275,6 +328,8 @@ pub struct Control {
     pub device_info_control: DeviceInfoControl,
     /// Store pin states of input and output pins
     pub hw_pins: HwPins,
+    /// Visible icons are shown on display in mode vario
+    pub vislible_icons: VisibleIcons,
 }
 
 impl Default for Control {
@@ -306,6 +361,7 @@ impl Default for Control {
             is_can_master: false,
             device_info_control: DeviceInfoControl::default(),
             hw_pins: HwPins::default(),
+            vislible_icons: VisibleIcons::default(),
         }
     }
 }

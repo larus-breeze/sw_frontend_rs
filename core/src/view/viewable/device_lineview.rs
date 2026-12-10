@@ -262,7 +262,7 @@ impl DeviceLineView {
             },
             DeviceLineView::DgnssAccLen => LineInfo {
                 name: "Len Acc: ",
-                value: if cm.sensor.dgnss_available()  {
+                value: if cm.sensor.dgnss_available() {
                     tformat!(30, "{:.0} cm", cm.sensor.dgps_acc_len.to_cm()).unwrap()
                 } else {
                     tformat!(30, "-").unwrap()
@@ -270,7 +270,7 @@ impl DeviceLineView {
             },
             DeviceLineView::DgnssAccHeading => LineInfo {
                 name: "Hdg Acc: ",
-                value: if cm.sensor.dgnss_available()  {
+                value: if cm.sensor.dgnss_available() {
                     tformat!(30, "{:.1} °", cm.sensor.dgps_acc_heading.to_degrees()).unwrap()
                 } else {
                     tformat!(30, "-").unwrap()
@@ -278,7 +278,7 @@ impl DeviceLineView {
             },
             DeviceLineView::DgnssBaseLen => LineInfo {
                 name: "Base Len: ",
-                value: if cm.sensor.dgnss_available()  {
+                value: if cm.sensor.dgnss_available() {
                     tformat!(30, "{:.0} cm", cm.sensor.dgps_rel_pos_length.to_cm()).unwrap()
                 } else {
                     tformat!(30, "-").unwrap()
@@ -286,7 +286,7 @@ impl DeviceLineView {
             },
             DeviceLineView::DgnssDown => LineInfo {
                 name: "Down: ",
-                value: if cm.sensor.dgnss_available()  {
+                value: if cm.sensor.dgnss_available() {
                     tformat!(30, "{:.0} cm", cm.sensor.dgps_rel_pos_d.to_cm()).unwrap()
                 } else {
                     tformat!(30, "-").unwrap()
@@ -294,7 +294,7 @@ impl DeviceLineView {
             },
             DeviceLineView::DgnssRelPosE => LineInfo {
                 name: "RelPosE: ",
-                value: if cm.sensor.dgnss_available()  {
+                value: if cm.sensor.dgnss_available() {
                     tformat!(30, "{:.0} cm", cm.sensor.dgps_rel_pos_e.to_cm()).unwrap()
                 } else {
                     tformat!(30, "-").unwrap()
@@ -302,7 +302,7 @@ impl DeviceLineView {
             },
             DeviceLineView::DgnssRelPosN => LineInfo {
                 name: "RelPosN: ",
-                value: if cm.sensor.dgnss_available()  {
+                value: if cm.sensor.dgnss_available() {
                     tformat!(30, "{:.0} cm", cm.sensor.dgps_rel_pos_n.to_cm()).unwrap()
                 } else {
                     tformat!(30, "-").unwrap()
@@ -332,7 +332,7 @@ impl DeviceLineView {
             // These are empty or header lines, so this never can be addressed
             DeviceLineView::Empty
             | DeviceLineView::SensorBox
-            | DeviceLineView::VarioDisplay 
+            | DeviceLineView::VarioDisplay
             | DeviceLineView::DGNSS
             | DeviceLineView::SensorBoxValues
             | DeviceLineView::GNSS => LineInfo {

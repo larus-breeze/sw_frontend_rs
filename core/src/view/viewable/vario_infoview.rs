@@ -852,10 +852,7 @@ fn draw_thermal_gain<D>(display: &mut D, cm: &CoreModel, pos: Point) -> Result<(
 where
     D: DrawTarget<Color = Colors, Error = CoreError> + DrawImage,
 {
-    let s = 
-        cm.config
-            .unit_height
-            .value_str(cm.calculated.thermal_gain);
+    let s = cm.config.unit_height.value_str(cm.calculated.thermal_gain);
     draw_centered_line(
         display,
         pos,

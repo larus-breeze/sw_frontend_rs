@@ -20,11 +20,11 @@ pub use config::{
 };
 pub use control::{
     CirclingDirection, Control, DataSource, FlyMode, SystemState, TcrMode, VarioMode,
-    VarioModeControl, VarioNettoMode,
+    VarioModeControl, VarioNettoMode, VisibleIcon,
 };
 use device::Device;
 pub use device_const::{
-    DeviceConst, DisplaySizes, HorizonSizes, Images, Misc, Palette, Sizes, VarioSizes,
+    DeviceConst, DisplaySizes, HorizonSizes, Images, Misc, Palette, Sizes, VarioSizes, VisibleIconData,
 };
 pub use editable::Editable;
 pub use sensor::{GpsState, Sensor};

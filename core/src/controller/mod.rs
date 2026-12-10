@@ -38,7 +38,10 @@ use crate::{
     basic_config::{CONTROLLER_TICK_RATE, MAX_TX_FRAMES},
     common::PTxFrames,
     flight_physics::Polar,
-    model::{CirclingDirection, DataSource, Overlay1Display, OverlayMode, VarioModeControl},
+    model::{
+        CirclingDirection, DataSource, Overlay1Display, OverlayMode, TypeOfInfo, VarioModeControl,
+        VisibleIcon,
+    },
     system_of_units::{FloatToSpeed, Speed},
     utils::{KeyEvent, PIdleEvents, Pt1},
     CPersistenceItems, CoreModel, DeviceEvent, Editable, Event, IdleEvent, InputPinState,
@@ -290,6 +293,16 @@ impl CoreController {
 
     // Event handler for keystrokes
     fn key_action(&mut self, cm: &mut CoreModel, mut key_event: KeyEvent) {
+        if key_event == KeyEvent::BtnEncS3 {
+            if let Overlay1Display::Info(_) = cm.config.overlay1_display {
+                if cm.config.type_of_info == TypeOfInfo::GearAlarm {
+                    self.sound_control
+                        .set_scenario(sound::SoundScenario::GearAlarm, false);
+                    cm.control.vislible_icons.show(VisibleIcon::GearAlarm);
+                }
+            }
+            key_event = KeyEvent::NoEvent;
+        }
         fw_update::key_action(&mut key_event, cm, self);
         editor::key_action(&mut key_event, cm, self);
         menu::key_action(&mut key_event, cm, self);

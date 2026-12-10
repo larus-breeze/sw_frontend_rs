@@ -29,14 +29,15 @@ pub fn key_action(key_event: &mut KeyEvent, cm: &mut CoreModel, _cc: &mut CoreCo
             if cm.control.device_info_control.index > 0 {
                 cm.control.device_info_control.index -= 1;
             }
-            *key_event = KeyEvent::NoEvent 
+            *key_event = KeyEvent::NoEvent
         }
         KeyEvent::Rotary2Right | KeyEvent::Rotary1Right => {
             if cm.control.device_info_control.index
-                < (DEVICE_INFO_CONTENT.len() - DEVICE_INFO_LINES) as u32 {
+                < (DEVICE_INFO_CONTENT.len() - DEVICE_INFO_LINES) as u32
+            {
                 cm.control.device_info_control.index += 1;
             }
-            *key_event = KeyEvent::NoEvent 
+            *key_event = KeyEvent::NoEvent
         }
         _ => (),
     }
