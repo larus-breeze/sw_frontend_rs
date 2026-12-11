@@ -298,9 +298,9 @@ impl CoreController {
                     self.sound_control
                         .set_scenario(sound::SoundScenario::GearAlarm, false);
                     self.gear_alarm_control.silent_mode(cm);
+                    key_event = KeyEvent::NoEvent;
                 }
             }
-            key_event = KeyEvent::NoEvent;
         }
         fw_update::key_action(&mut key_event, cm, self);
         editor::key_action(&mut key_event, cm, self);
