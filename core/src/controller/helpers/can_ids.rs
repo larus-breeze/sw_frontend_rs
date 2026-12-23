@@ -71,6 +71,7 @@ pub enum CanConfigId {
     AntSlaveRight = 0x200e,
     VarioPressTc = 0x200f,
     BlockHorizon = 0x2010,
+    GgaRmcOff = 0x2011,
 
     CmdMeasure1 = 0x3000,
     CmdMeasure2 = 0x3001,
