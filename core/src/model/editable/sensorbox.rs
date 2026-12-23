@@ -208,6 +208,34 @@ impl EditableFuncs for GnssConfig {
     }
 }
 
+/// Sensor box NMEA output: 0 = $GPRMC and $GPGGA are sent, 1 = both are omitted ($PLARx is always sent)
+pub struct GgaRmcOff;
+impl EditableFuncs for GgaRmcOff {
+    fn name() -> &'static str {
+        "NMEA GGA/RMC off"
+    }
+
+    fn content(cm: &mut CoreModel, cc: &mut CoreController) -> Content {
+        send_can_config_frame(cm, cc, CanConfigId::GgaRmcOff, RemoteConfig::Get);
+        Content::F32(None)
+    }
+
+    fn params(_cm: &CoreModel) -> Params {
+        Params::F32(F32Params {
+            min: 0.0,
+            max: 1.0,
+            small_inc: 1.0,
+            big_inc: 1.0,
+            dec_places: 0,
+            unit: "",
+        })
+    }
+
+    fn set_content(cm: &mut CoreModel, cc: &mut CoreController, _content: Content) {
+        send_can_config_frame(cm, cc, crate::CanConfigId::GgaRmcOff, RemoteConfig::Set);
+    }
+}
+
 pub struct AntBaselen;
 const ANT_PARAMS: Params = Params::F32(F32Params {
     min: -10.0,

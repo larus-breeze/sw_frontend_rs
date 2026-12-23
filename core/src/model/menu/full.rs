@@ -304,6 +304,10 @@ pub const SENSOR_BOX_SETTINGS: Menu = Menu {
             next_menu_idx: SENSOR_BOX_SETTINGS_IDX,
         },
         MenuItem {
+            content: MenuItemContent::EditItem(Editable::GgaRmcOff),
+            next_menu_idx: SENSOR_BOX_SETTINGS_IDX,
+        },
+        MenuItem {
             content: MenuItemContent::EditItem(Editable::AntBaselen),
             next_menu_idx: SENSOR_BOX_SETTINGS_IDX,
         },
